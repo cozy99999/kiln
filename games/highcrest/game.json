@@ -1,0 +1,79 @@
+{
+  "title": "Highcrest Run",
+  "materials": [
+    "asphalt",
+    "concrete",
+    "grass",
+    "brick",
+    "plaster",
+    "stone",
+    "metal",
+    "rooftile",
+    "bark",
+    "rock"
+  ],
+  "test": {
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "ticks": 10800,
+    "checkEvery": 30,
+    "goals": [
+      {
+        "metric": "races",
+        "min": 1
+      },
+      {
+        "metric": "best",
+        "min": 35,
+        "max": 50
+      }
+    ]
+  },
+  "shots": [
+    {
+      "name": "grid",
+      "ticks": 150,
+      "hour": 17.6,
+      "cam": 0
+    },
+    {
+      "name": "tv",
+      "ticks": 540,
+      "hour": 17.9,
+      "cam": 2
+    },
+    {
+      "name": "racing",
+      "ticks": 780,
+      "hour": 17.6,
+      "cam": 0
+    },
+    {
+      "name": "city",
+      "ticks": 790,
+      "hour": 17.5,
+      "cam": 1
+    },
+    {
+      "name": "summit",
+      "ticks": 1500,
+      "hour": 18.3,
+      "cam": 3
+    },
+    {
+      "name": "climb",
+      "ticks": 2000,
+      "hour": 18.4,
+      "cam": 0
+    },
+    {
+      "name": "dusk",
+      "ticks": 4000,
+      "hour": 19.3,
+      "cam": 0
+    }
+  ]
+}
