@@ -1,0 +1,5 @@
+pole = dark(cyl(0.05,1.78,segs=6,z0=0))
+foot = dark(cyl(0.11,0.14,segs=8,z0=0))
+arm = dark(box(0.55,0.05,0.05,at=(0.25,0,1.78)))
+head = dark(box(0.26,0.16,0.08,at=(0.5,0,1.76)) | bevel(all,0.02))
+bulb = lit(box(0.2,0.12,0.04,at=(0.5,0,1.71)))

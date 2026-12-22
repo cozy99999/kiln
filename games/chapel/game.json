@@ -1,0 +1,96 @@
+{
+ "title": "Chapel on the Hill",
+ "materials": [
+  "stone",
+  "rock",
+  "plaster",
+  "concrete",
+  "wood",
+  "planks",
+  "bark",
+  "ground",
+  "metal"
+ ],
+ "test": {
+  "seeds": [
+   1
+  ],
+  "ticks": 60,
+  "checkEvery": 30,
+  "goals": []
+ },
+ "shots": [
+  {
+   "name": "front"
+  },
+  {
+   "name": "porch",
+   "pos": [
+    12.31,
+    -8.42,
+    39.66
+   ],
+   "look": [
+    8.89,
+    -8.42,
+    30.263
+   ],
+   "fov": 25.6,
+   "shift": [
+    0,
+    0.7009
+   ]
+  },
+  {
+   "name": "distant",
+   "pos": [
+    -71.72,
+    -3.46,
+    32.41
+   ],
+   "look": [
+    -62.71,
+    -3.46,
+    28.071
+   ],
+   "fov": 36.01,
+   "shift": [
+    0,
+    0.0442
+   ]
+  },
+  {
+   "name": "angle",
+   "pos": [
+    17,
+    6,
+    20
+   ],
+   "look": [
+    -1,
+    3,
+    -4
+   ],
+   "fov": 44
+  },
+  {
+   "name": "back",
+   "pos": [
+    -18,
+    9,
+    -30
+   ],
+   "look": [
+    -2,
+    3,
+    -7
+   ],
+   "fov": 46
+  }
+ ],
+ "shotSize": [
+  1600,
+  1200
+ ],
+ "hud": false
+}

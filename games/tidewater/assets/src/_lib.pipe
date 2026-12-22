@@ -1,0 +1,35 @@
+# Shared prelude: "kiln bob" prepends this to every model. Z up, front faces -y.
+# Marker colours, replaced per variant by models.js:
+#   wall = magenta, trim = cyan, accent = yellow, lit glass = green, dark glass = blue
+def paint(p, c, r=0.8) = p | mat(color=c, roughness=r)
+def wall(p) = paint(p, (1,0,1))
+def trim(p) = paint(p, (0,1,1))
+def accent(p) = paint(p, (1,1,0))
+def lit(p) = paint(p, (0,1,0), 0.2)
+def glass(p) = paint(p, (0,0,1), 0.2)
+def white(p) = paint(p, (0.95,0.93,0.89))
+def stone(p) = paint(p, (0.66,0.64,0.60))
+def dark(p) = paint(p, (0.24,0.26,0.30))
+def wood(p) = paint(p, (0.45,0.30,0.20))
+def green(p) = paint(p, (0.30,0.60,0.26))
+def lawn(p) = paint(p, (0.50,0.70,0.32))
+def pad(p) = p | bevel(all,0.05)
+
+# pitched roof with stepped shingle rows, ridge along x
+def saw(hd,h,n,t) = [p for k in range(n) for p in [(-hd+hd*k/n, h*k/n+t), (-hd+hd*(k+1)/n, h*(k+1)/n+t*0.4)]]
+def roof(w,hd,h,z,n=6,t=0.13) = extrude2d(saw(hd,h,n,t)+[(0,h),(-hd,0)], -w/2, w/2) | rot(90,0,90) | mirror(y) | move(0,0,z)
+def gable(w,hd,h,z) = extrude2d([(-hd,0),(hd,0),(0,h)], -w/2, w/2) | rot(90,0,90) | move(0,0,z)
+
+# windows: P = [(x,z), ...] on a wall facing +-y at depth y
+def frames(P,y,w,h) = box(w+0.12,0.07,h+0.12, at=[(x,y,z) for x,z in P])
+def panes(P,y,w,h) = box(w,0.11,h, at=[(x,y,z) for x,z in P])
+def bars(P,y,h) = box(0.035,0.13,h, at=[(x,y,z) for x,z in P])
+def sills(P,y,w,h) = box(w+0.2,0.18,0.06, at=[(x,y,z-h/2-0.06) for x,z in P])
+# same on a wall facing +-x: P = [(y,z), ...]
+def sframes(P,x,w,h) = box(0.07,w+0.12,h+0.12, at=[(x,y,z) for y,z in P])
+def spanes(P,x,w,h) = box(0.11,w,h, at=[(x,y,z) for y,z in P])
+
+# detail: model one face (front, facing -y) and repeat it on the other three
+def around(p) = p | add([p | rot(0,0,90), p | rot(0,0,180), p | rot(0,0,270)])
+
+def bush(pts, r=0.22) = paint(icosphere(r,1, at=pts), (0.27,0.55,0.25))

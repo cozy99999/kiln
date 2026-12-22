@@ -1,0 +1,105 @@
+{
+  "title": "Tidewater",
+  "materials": ["grass", "sand", "rock", "snow", "brick", "plaster", "concrete", "planks", "rooftile", "metal", "asphalt", "cobble","bark", "stone", "fabric"],
+  "test": {
+    "seeds": [
+      7,
+      3,
+      42
+    ],
+    "ticks": 6000,
+    "checkEvery": 100,
+    "goals": [
+      {
+        "metric": "pop",
+        "min": 3000
+      },
+      {
+        "metric": "towers",
+        "min": 20
+      },
+      {
+        "metric": "buildings",
+        "min": 200
+      },
+      {
+        "metric": "money",
+        "min": 0
+      },
+      {
+        "metric": "happiness",
+        "min": 0.55
+      },
+      {
+        "metric": "pop",
+        "minGain": 600
+      }
+    ]
+  },
+  "shots": [
+    {
+      "name": "early",
+      "ticks": 300,
+      "hour": 9,
+      "cam": 1,
+      "t": 4,
+      "speed": 1
+    },
+    {
+      "name": "island",
+      "ticks": 4000,
+      "hour": 13,
+      "cam": 0,
+      "t": 2,
+      "speed": 1
+    },
+    {
+      "name": "town",
+      "ticks": 4000,
+      "hour": 11,
+      "cam": 1,
+      "t": 3,
+      "speed": 1
+    },
+    {
+      "name": "street",
+      "ticks": 4000,
+      "hour": 15,
+      "cam": 2,
+      "t": 8,
+      "speed": 1
+    },
+    {
+      "name": "follow",
+      "ticks": 4000,
+      "hour": 16,
+      "cam": 3,
+      "t": 5,
+      "speed": 1
+    },
+    {
+      "name": "sunset",
+      "ticks": 5000,
+      "hour": 18.4,
+      "cam": 4,
+      "t": 3,
+      "speed": 1
+    },
+    {
+      "name": "night",
+      "ticks": 5000,
+      "hour": 21.5,
+      "cam": 1,
+      "t": 6,
+      "speed": 1
+    },
+    {
+      "name": "lighthouse",
+      "ticks": 5000,
+      "hour": 17,
+      "cam": 5,
+      "t": 3,
+      "speed": 1
+    }
+  ]
+}

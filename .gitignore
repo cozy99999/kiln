@@ -1,0 +1,8 @@
+node_modules/
+dist/
+games/*/shots/
+experiments/**/*.html
+.DS_Store
+*.p12
+*.keystore
+.env*

@@ -1,0 +1,18 @@
+ground = stone(pad(box(3.7,3.7,0.12,z0=0)))
+base = dark(box(3.1,2.9,1.0,z0=0.12) | bevel(all,0.04))
+shopw = lit(box(0.85,0.08,0.6,at=[(-0.95,-1.45,0.6),(0.95,-1.45,0.6)]))
+door = wood(box(0.6,0.1,0.8,at=(0,-1.46,0.52)))
+awn = accent(box(1.05,0.4,0.07,at=[(-0.95,-1.62,1.02),(0.95,-1.62,1.02)]) | bevel(all,0.02))
+body = wall(box(2.95,2.75,3.6,z0=1.12) | bevel(all,0.05))
+pil = trim(box(0.22,0.14,3.6,at=[(x,y,2.92) for x in (-1.38,-0.46,0.46,1.38) for y in (-1.38,1.38)]))
+cornice = white(box(3.2,3.0,0.14,at=[(0,0,1.14),(0,0,4.76)]) | bevel(all,0.04))
+lintel = white(box(0.66,0.14,0.09,at=[(x,y,1.95+0.9*k) for x in (-0.92,0,0.92) for y in (-1.38,1.38) for k in range(4)]))
+_P = [(x,1.6+0.9*k) for x in (-0.92,0,0.92) for k in range(4)]
+_S = [(y,1.6+0.9*k) for y in (-0.8,0,0.8) for k in range(4)]
+frame = white(frames(_P,-1.37,0.48,0.55) + frames(_P,1.37,0.48,0.55) + sframes(_S,1.47,0.48,0.55) + sframes(_S,-1.47,0.48,0.55))
+win = lit(panes([_P[i] for i in range(12) if i%2==0],-1.37,0.48,0.55) + spanes([_S[i] for i in range(12) if i%3==0],1.47,0.48,0.55))
+winb = glass(panes([_P[i] for i in range(12) if i%2==1],-1.37,0.48,0.55) + panes(_P,1.37,0.48,0.55) + spanes([_S[i] for i in range(12) if i%3!=0],1.47,0.48,0.55) + spanes(_S,-1.47,0.48,0.55))
+parapet = wall(box(3.0,2.8,0.3,at=(0,0,4.98)) - box(2.75,2.55,0.5,at=(0,0,5.0)))
+deck = dark(box(2.76,2.56,0.05,at=(0,0,4.86)))
+hut = stone(box(0.9,0.8,0.5,at=(0.6,0.5,5.12)) | bevel(all,0.04))
+acs = white(box(0.4,0.4,0.25,at=[(-0.8,-0.5,5.0),(-0.2,-0.5,5.0)]) | bevel(all,0.03))

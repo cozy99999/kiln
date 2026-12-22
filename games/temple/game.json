@@ -1,0 +1,56 @@
+{
+  "title": "Temple Hall",
+  "materials": [
+    "stone",
+    "plaster",
+    "wood",
+    "concrete",
+    "bark"
+  ],
+  "test": {
+    "seeds": [
+      1
+    ],
+    "ticks": 60,
+    "checkEvery": 30,
+    "goals": []
+  },
+  "shots": [
+    {
+      "name": "front"
+    },
+    {
+      "name": "angle",
+      "pos": [
+        22,
+        8,
+        30
+      ],
+      "look": [
+        0,
+        4.5,
+        0
+      ],
+      "fov": 44
+    },
+    {
+      "name": "close",
+      "pos": [
+        -10,
+        7,
+        14
+      ],
+      "look": [
+        -4,
+        7,
+        0
+      ],
+      "fov": 45
+    }
+  ],
+  "shotSize": [
+    1600,
+    1200
+  ],
+  "hud": false
+}

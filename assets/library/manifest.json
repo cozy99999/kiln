@@ -1,0 +1,203 @@
+{
+  "brick": {
+    "id": "Bricks097",
+    "tile": 2,
+    "maps": [
+      "color",
+      "normal",
+      "rough",
+      "ao"
+    ],
+    "source": "https://ambientcg.com/view?id=Bricks097",
+    "license": "CC0-1.0"
+  },
+  "stone": {
+    "id": "Bricks075A",
+    "tile": 2.5,
+    "maps": [
+      "color",
+      "normal",
+      "rough",
+      "ao"
+    ],
+    "source": "https://ambientcg.com/view?id=Bricks075A",
+    "license": "CC0-1.0"
+  },
+  "rock": {
+    "id": "Rock030",
+    "tile": 3,
+    "maps": [
+      "color",
+      "normal",
+      "rough",
+      "ao"
+    ],
+    "source": "https://ambientcg.com/view?id=Rock030",
+    "license": "CC0-1.0"
+  },
+  "cobble": {
+    "id": "PavingStones138",
+    "tile": 2,
+    "maps": [
+      "color",
+      "normal",
+      "rough",
+      "ao"
+    ],
+    "source": "https://ambientcg.com/view?id=PavingStones138",
+    "license": "CC0-1.0"
+  },
+  "rooftile": {
+    "id": "RoofingTiles012A",
+    "tile": 2,
+    "maps": [
+      "color",
+      "normal",
+      "rough",
+      "ao"
+    ],
+    "source": "https://ambientcg.com/view?id=RoofingTiles012A",
+    "license": "CC0-1.0"
+  },
+  "concrete": {
+    "id": "Concrete034",
+    "tile": 3,
+    "maps": [
+      "color",
+      "normal",
+      "rough"
+    ],
+    "source": "https://ambientcg.com/view?id=Concrete034",
+    "license": "CC0-1.0"
+  },
+  "plaster": {
+    "id": "Plaster001",
+    "tile": 2.5,
+    "maps": [
+      "color",
+      "normal",
+      "rough"
+    ],
+    "source": "https://ambientcg.com/view?id=Plaster001",
+    "license": "CC0-1.0"
+  },
+  "wood": {
+    "id": "Wood096",
+    "tile": 1.5,
+    "maps": [
+      "color",
+      "normal",
+      "rough"
+    ],
+    "source": "https://ambientcg.com/view?id=Wood096",
+    "license": "CC0-1.0"
+  },
+  "planks": {
+    "id": "Planks037A",
+    "tile": 2,
+    "maps": [
+      "color",
+      "normal",
+      "rough",
+      "ao",
+      "metal"
+    ],
+    "source": "https://ambientcg.com/view?id=Planks037A",
+    "license": "CC0-1.0"
+  },
+  "bark": {
+    "id": "Bark001",
+    "tile": 1.5,
+    "maps": [
+      "color",
+      "normal",
+      "rough"
+    ],
+    "source": "https://ambientcg.com/view?id=Bark001",
+    "license": "CC0-1.0"
+  },
+  "metal": {
+    "id": "Metal049A",
+    "tile": 1.5,
+    "maps": [
+      "color",
+      "normal",
+      "rough",
+      "metal"
+    ],
+    "source": "https://ambientcg.com/view?id=Metal049A",
+    "license": "CC0-1.0"
+  },
+  "asphalt": {
+    "id": "Asphalt031",
+    "tile": 4,
+    "maps": [
+      "color",
+      "normal",
+      "rough",
+      "ao"
+    ],
+    "source": "https://ambientcg.com/view?id=Asphalt031",
+    "license": "CC0-1.0"
+  },
+  "grass": {
+    "id": "Grass004",
+    "tile": 3,
+    "maps": [
+      "color",
+      "normal",
+      "rough",
+      "ao"
+    ],
+    "source": "https://ambientcg.com/view?id=Grass004",
+    "license": "CC0-1.0"
+  },
+  "ground": {
+    "id": "Ground037",
+    "tile": 3,
+    "maps": [
+      "color",
+      "normal",
+      "rough",
+      "ao"
+    ],
+    "source": "https://ambientcg.com/view?id=Ground037",
+    "license": "CC0-1.0"
+  },
+  "snow": {
+    "id": "Snow010A",
+    "tile": 3,
+    "maps": [
+      "color",
+      "normal",
+      "rough",
+      "ao"
+    ],
+    "source": "https://ambientcg.com/view?id=Snow010A",
+    "license": "CC0-1.0"
+  },
+  "sand": {
+    "id": "Ground054",
+    "tile": 3,
+    "maps": [
+      "color",
+      "normal",
+      "rough",
+      "ao"
+    ],
+    "source": "https://ambientcg.com/view?id=Ground054",
+    "license": "CC0-1.0"
+  },
+  "fabric": {
+    "id": "Fabric085",
+    "tile": 1,
+    "maps": [
+      "color",
+      "normal",
+      "rough",
+      "ao"
+    ],
+    "source": "https://ambientcg.com/view?id=Fabric085",
+    "license": "CC0-1.0"
+  }
+}

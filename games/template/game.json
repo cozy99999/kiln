@@ -1,0 +1,36 @@
+{
+ "title": "Crate Tumble (Kiln template)",
+  "materials": ["planks", "wood", "grass", "ground", "bark"],
+ "test": {
+  "seeds": [
+   1,
+   2
+  ],
+  "ticks": 1800,
+  "checkEvery": 60,
+  "goals": [
+   {
+    "metric": "toppled",
+    "min": 15,
+    "minGain": 5
+   },
+   {
+    "metric": "level",
+    "min": 2
+   }
+  ]
+ },
+ "shots": [
+  {
+   "name": "stack",
+   "ticks": 30,
+   "hour": 10
+  },
+  {
+   "name": "impact",
+   "ticks": 135,
+   "hour": 17.5,
+   "t": 6
+  }
+ ]
+}

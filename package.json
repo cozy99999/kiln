@@ -1,0 +1,19 @@
+{
+  "name": "kiln",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tools/kiln.mjs test",
+    "shot": "node tools/kiln.mjs shot",
+    "build": "node tools/kiln.mjs build",
+    "check": "node tools/kiln.mjs check"
+  },
+  "dependencies": {
+    "three": "0.188.0",
+    "@dimforge/rapier3d-compat": "0.21.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

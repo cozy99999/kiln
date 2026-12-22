@@ -1,0 +1,25 @@
+ground = stone(pad(box(3.7,3.7,0.12,z0=0)))
+# glazed lobby behind a colonnade
+lglass = lit(box(2.6,2.6,0.93,z0=0.12))
+cols = white(around(box(0.14,0.14,0.93,at=[(x,-1.46,0.585) for x in (-1.46,-0.73,0.73)])))
+lbars = dark(around(box(0.022,0.04,0.93,at=[(x,-1.31,0.585) for x in (-1.04,-0.52,-0.26,0.0,0.26,0.52,1.04)])))
+lobby = white(box(3.25,3.25,0.14,z0=1.05) | bevel(all,0.04))
+entry = trim(box(1.1,0.4,0.06,at=(0,-1.78,0.98)) | bevel(all,0.02))
+# glass core, stone spandrel plates and corner piers
+core = accent(box(2.5,2.5,6.2,z0=1.19))
+plates = wall(box(2.66,2.66,0.17,at=[(0,0,1.19+0.62*k) for k in range(1,10)]))
+piers = wall(box(0.2,0.2,6.2,at=[(x,y,4.29) for x in (-1.24,1.24) for y in (-1.24,1.24)]))
+mull = white(around(box(0.026,0.05,6.2,at=[(x,-1.265,4.29) for x in (-0.86,-0.57,-0.285,0.285,0.57,0.86)])))
+fin = trim(around(box(0.07,0.14,6.3,at=(0,-1.34,4.34))))
+louvres = trim(around(box(0.96,0.2,0.03,at=[(x,-1.37,1.19+0.62*k+0.5) for k in range(0,10) for x in (-0.57,0.57)])))
+_W = [(x, 1.19+0.62*k+0.31) for k in range(10) for x,i in [(-1.0,0),(-0.715,1),(-0.43,2),(-0.14,3),(0.14,4),(0.43,5),(0.715,6),(1.0,7)] if rand(k*9+i,2)<0.16]
+wlit = lit(box(0.24,0.012,0.4,at=[(x,-1.254,z) for x,z in _W]) + box(0.24,0.012,0.4,at=[(-x,1.254,z) for x,z in _W]) + box(0.012,0.24,0.4,at=[(1.254,x,z) for x,z in _W]) + box(0.012,0.24,0.4,at=[(-1.254,-x,z) for x,z in _W]))
+# roof: cornice, parapet, plant
+cap = white(box(2.86,2.86,0.14,z0=7.39) | bevel(all,0.05))
+parapet = wall(around(box(2.7,0.1,0.26,at=(0,-1.3,7.66))))
+hvac = stone(box(0.9,0.75,0.38,at=[(-0.45,0.3,7.72)]) | bevel(all,0.04))
+vents = dark(box(0.05,0.66,0.3,at=[(-0.75+0.12*i,0.3,7.93) for i in range(6)]))
+fans = dark(cyl(0.22,0.1,segs=12,at=[(0.45,-0.45,7.63),(0.45,0.15,7.63)]))
+tank = stone(cyl(0.34,0.55,segs=12,at=(0.65,0.75,8.0))) | add([dark(box(0.05,0.05,0.22,at=[(x,y,7.63) for x in (0.45,0.85) for y in (0.55,0.95)])), trim(cone(0.37,0.03,0.2,segs=12,z0=8.27))])
+mast = dark(cyl(0.025,1.3,segs=6,at=(-0.7,-0.7,8.18)))
+trees = bush([(-1.6,-1.6,0.3),(1.6,-1.6,0.3),(-1.6,1.6,0.3),(1.6,1.6,0.3)],0.2)

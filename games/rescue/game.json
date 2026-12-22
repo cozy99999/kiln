@@ -1,0 +1,73 @@
+{
+ "title": "Stormlight Bay",
+  "materials": ["rock", "grass", "planks", "bark", "plaster", "rooftile"],
+ "test": {
+  "seeds": [
+   7,
+   3,
+   42,
+   11
+  ],
+  "ticks": 12000,
+  "checkEvery": 50,
+  "goals": [
+   {
+    "metric": "saved",
+    "min": 40,
+    "minGain": 15
+   },
+   {
+    "metric": "rate",
+    "min": 0.8
+   },
+   {
+    "metric": "lost",
+    "max": 15
+   }
+  ]
+ },
+ "shots": [
+  {
+   "name": "overview",
+   "ticks": 900,
+   "hour": 15,
+   "cam": 0,
+   "t": 0
+  },
+  {
+   "name": "rescue",
+   "ticks": 4082,
+   "hour": 11,
+   "cam": 3,
+   "t": 0
+  },
+  {
+   "name": "chase",
+   "ticks": 2700,
+   "hour": 16.5,
+   "cam": 1,
+   "t": 0
+  },
+  {
+   "name": "lighthouse",
+   "ticks": 5000,
+   "hour": 18.4,
+   "cam": 2,
+   "t": 2
+  },
+  {
+   "name": "night",
+   "ticks": 7300,
+   "hour": 22,
+   "cam": 0,
+   "t": 3
+  },
+  {
+   "name": "night-close",
+   "ticks": 8640,
+   "hour": 21.5,
+   "cam": 3,
+   "t": 0
+  }
+ ]
+}

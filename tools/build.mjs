@@ -1,0 +1,41 @@
+import { build as esbuild } from 'esbuild';
+import { mkdir, writeFile, readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { ROOT, gameDir, config } from './common.mjs';
+import { LIBRARY, manifest } from './textures.mjs';
+
+// `import list from 'kiln:materials'`: only the texture sets named in game.json, inlined as data URLs.
+// Also points 'three' at the WebGPU build so engine, addons and games share one copy.
+const kiln = (names) => ({ name: 'kiln', setup(b) {
+  b.onResolve({ filter: /^three$/ }, () => ({ path: path.join(ROOT, 'node_modules', 'three', 'build', 'three.webgpu.js') }));
+  b.onResolve({ filter: /^kiln:materials$/ }, () => ({ path: 'materials', namespace: 'kiln' }));
+  b.onLoad({ filter: /.*/, namespace: 'kiln' }, async () => {
+    const have = await manifest();
+    const list = [];
+    for (const n of names) {
+      const set = have[n];
+      if (!set) throw new Error(`material "${n}" is not downloaded: run  node tools/kiln.mjs textures ${n}`);
+      const item = { name: n, tile: set.tile };
+      for (const map of set.maps) item[map] = 'data:image/jpeg;base64,' + (await readFile(path.join(LIBRARY, n, map + '.jpg'))).toString('base64');
+      list.push(item);
+    }
+    return { contents: `export default ${JSON.stringify(list)};`, loader: 'js' };
+  });
+} });
+
+export async function build(name) {
+  const dir = gameDir(name), cfg = await config(name);
+  const out = await esbuild({
+    plugins: [kiln(cfg.materials || [])],
+    entryPoints: [path.join(dir, 'main.js')], bundle: true, format: 'esm', minify: true, write: false,
+    loader: { '.glb': 'binary' }, nodePaths: [path.join(ROOT, 'node_modules')], logLevel: 'silent',
+  });
+  const js = out.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${cfg.title}</title><link rel="icon" href="data:,"><style>html,body{margin:0;overflow:hidden;background:#0a1230}canvas{display:block}</style></head>
+<body><script type="module">${js}</script></body></html>`;
+  const file = path.join(ROOT, 'dist', name + '.html');
+  await mkdir(path.dirname(file), { recursive: true });
+  await writeFile(file, html);
+  return { file, bytes: Buffer.byteLength(html) };
+}
