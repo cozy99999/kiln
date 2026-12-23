@@ -15,12 +15,17 @@ kiln build <game>          single self-contained dist/<game>.html
 kiln check <game>          test + shot
 kiln export <game> <web|mac|android> [--debug-sign]   double-click Mac .app or Android .apk in dist/
 kiln textures [name...]      list / download CC0 PBR texture sets into assets/library/
+kiln hdri [polyhaven id...]  list / download a sky HDRI (game.json "hdri")
+kiln leaves [name=LeafSetNN] list / download leaf atlases (game.json "leaves")
+kiln refs <game> [subject "search" [count]]   list / download reference photos into games/<game>/refs/
 kiln bob <game> [file.pipe]  bake bob scripts (default: all of assets/src) to games/<game>/assets/*.glb`;
 
 const print = (o) => console.log(JSON.stringify(o, null, 1));
 const done = (r) => { print(r); if (r.ok === false) process.exitCode = 1; };
 
 if (cmd === 'textures') await (await import('./textures.mjs')).textures([name, ...rest].filter(Boolean));
+else if (cmd === 'hdri' || cmd === 'leaves') await (await import('./assets.mjs'))[cmd]([name, ...rest].filter(Boolean));
+else if (cmd === 'refs') await (await import('./refs.mjs')).refs([name, ...rest].filter(Boolean));
 else if (!cmd || !name) console.log(usage);
 else if (cmd === 'new') {
   if (existsSync(gameDir(name))) throw new Error('already exists: ' + gameDir(name));

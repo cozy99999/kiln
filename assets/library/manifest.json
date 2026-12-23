@@ -199,5 +199,17 @@
     ],
     "source": "https://ambientcg.com/view?id=Fabric085",
     "license": "CC0-1.0"
+  },
+  "rust": {
+    "id": "Rust009",
+    "tile": 2,
+    "maps": [
+      "color",
+      "normal",
+      "rough",
+      "ao"
+    ],
+    "source": "https://ambientcg.com/view?id=Rust009",
+    "license": "CC0-1.0"
   }
 }

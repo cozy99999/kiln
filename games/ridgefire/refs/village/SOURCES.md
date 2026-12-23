@@ -1,0 +1,12 @@
+| file | title | author | licence | page |
+|---|---|---|---|---|
+| 01.jpg | The Church of Archangel Michael in Village Podzhigorodovo (1778-1783). The Bell  | Velga | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:The_Church_of_Archangel_Michael_in_Village_Podzhigorodovo_(1778-1783)._The_Bell_Tower..jpg |
+| 02.jpg | Mercure Beaune Centre - Hôtel-Dieu, Notre-Dame Church and the Beffroi (clock tow | Elliott Brown from Birmingham, United Kingdom | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Mercure_Beaune_Centre_-_H%C3%B4tel-Dieu,_Notre-Dame_Church_and_the_Beffroi_(clock_tower)_(34435294843).jpg |
+| 03.jpg | The Church of Archangel Michael in Village Podzhigorodovo (1778-1783). View from | Velga | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:The_Church_of_Archangel_Michael_in_Village_Podzhigorodovo_(1778-1783)._View_from_the_south_over_an_old_village_house..jpg |
+| 04.jpg | All Saints Church - Kings Heath Village Square - snow (6823759855).jpg | Elliott Brown from Birmingham, United Kingdom | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:All_Saints_Church_-_Kings_Heath_Village_Square_-_snow_(6823759855).jpg |
+| 05.jpg | Coolamber Hall House - Tower Interior.JPG | Charles T. G. Clarke | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Coolamber_Hall_House_-_Tower_Interior.JPG |
+| 06.jpg | Former Our Lady, Queen of the Snows RC Church, Milford, Michigan - 20201214.jpg | Andre Carrotflower | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Former_Our_Lady,_Queen_of_the_Snows_RC_Church,_Milford,_Michigan_-_20201214.jpg |
+| 07.jpg | The Church of Archangel Michael in Village Podzhigorodovo (1778-1783)..jpg | Velga | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:The_Church_of_Archangel_Michael_in_Village_Podzhigorodovo_(1778-1783)..jpg |
+| 08.jpg | The Church of Archangel Michael in Village Podzhigorodovo (1778-1783). View from | Velga | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:The_Church_of_Archangel_Michael_in_Village_Podzhigorodovo_(1778-1783)._View_from_the_road..jpg |
+| 09.jpg | Škocjan, Škocjan.jpg | TadejM | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:%C5%A0kocjan,_%C5%A0kocjan.jpg |
+| 10.jpg | Mercure Beaune Centre - Hôtel-Dieu and Notre-Dame Church (34857025610).jpg | Elliott Brown from Birmingham, United Kingdom | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Mercure_Beaune_Centre_-_H%C3%B4tel-Dieu_and_Notre-Dame_Church_(34857025610).jpg |

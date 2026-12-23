@@ -1,6 +1,9 @@
 node_modules/
 dist/
 games/*/shots/
+games/*/refs/**
+!games/*/refs/**/
+!games/*/refs/**/SOURCES.md
 experiments/**/*.html
 .DS_Store
 *.p12

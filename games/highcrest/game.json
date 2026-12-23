@@ -1,5 +1,6 @@
 {
   "title": "Highcrest Run",
+  "hdri": "kloofendal_48d_partly_cloudy_puresky",
   "materials": [
     "asphalt",
     "concrete",
@@ -10,7 +11,8 @@
     "metal",
     "rooftile",
     "bark",
-    "rock"
+    "rock",
+    "planks"
   ],
   "test": {
     "seeds": [
@@ -74,6 +76,27 @@
       "ticks": 4000,
       "hour": 19.3,
       "cam": 0
+    },
+    {
+      "name": "close-car",
+      "ticks": 150,
+      "hour": 17.6,
+      "cam": 4
+    },
+    {
+      "name": "close-house",
+      "ticks": 540,
+      "hour": 17.6,
+      "cam": 5
+    },
+    {
+      "name": "close-tree",
+      "ticks": 790,
+      "hour": 17.4,
+      "cam": 6
     }
+  ],
+  "leaves": [
+    "plane"
   ]
 }

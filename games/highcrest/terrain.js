@@ -56,7 +56,7 @@ export function buildTerrain(scene) {
   g.computeVertexNormals();
   const ground = new THREE.Mesh(g, groundMaterial('concrete', { vertexColors: true, tile: 7, bump: 0.5 }));
   ground.receiveShadow = true;
-  const water = new THREE.Mesh(new THREE.PlaneGeometry(3000, 1200).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#2f5d74', roughness: 0.16, metalness: 0.55 }));
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(3000, 1200).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#1f4658', roughness: 0.22, metalness: 0.6 }));
   water.position.set(0, -1.8, SHORE + 590);
   scene.add(ground, water);
   return (x, z) => {

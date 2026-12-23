@@ -1,0 +1,18 @@
+| file | title | author | licence | page |
+|---|---|---|---|---|
+| 01.jpg | Shell crater resulting form Japanese shelling on Fort Stevens. - NARA - 299678.j | Unknown author Unknown author or not provided | Public domain | https://commons.wikimedia.org/wiki/File:Shell_crater_resulting_form_Japanese_shelling_on_Fort_Stevens._-_NARA_-_299678.jpg |
+| 02.jpg | PIA21131 Closer Look at Schiaparelli Impact Site on Mars (cropped).jpg | NASA/JPL-Caltech/Univ. of Arizona, cropped by Del Pacino | Public domain | https://commons.wikimedia.org/wiki/File:PIA21131_Closer_Look_at_Schiaparelli_Impact_Site_on_Mars_(cropped).jpg |
+| 03.jpg | PIA21131 hires.jpg | NASA/JPL | Public domain | https://commons.wikimedia.org/wiki/File:PIA21131_hires.jpg |
+| 04.jpg | PIA21131 Closer Look at Schiaparelli Impact Site on Mars, Figure 1.jpg | NASA/JPL-Caltech/Univ. of Arizona | Public domain | https://commons.wikimedia.org/wiki/File:PIA21131_Closer_Look_at_Schiaparelli_Impact_Site_on_Mars,_Figure_1.jpg |
+| 05.jpg | PIA21131 Closer Look at Schiaparelli Impact Site on Mars.jpg | NASA/JPL-Caltech/Univ. of Arizona | Public domain | https://commons.wikimedia.org/wiki/File:PIA21131_Closer_Look_at_Schiaparelli_Impact_Site_on_Mars.jpg |
+| 06.jpg | Schiaparelli site.jpg | NASA/JPL-Caltech/Univ. of Arizona | Public domain | https://commons.wikimedia.org/wiki/File:Schiaparelli_site.jpg |
+| 07.jpg | Replica of the Thakurgaon 2006 Meteorite on display at NMST.jpg | Tausheef Hassan Auntu | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Replica_of_the_Thakurgaon_2006_Meteorite_on_display_at_NMST.jpg |
+| 08.jpg | Replica of the Thakurgaon 2006 Meteorite on display at NMST (exposed zoomed).jpg | Tausheef Hassan Auntu | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Replica_of_the_Thakurgaon_2006_Meteorite_on_display_at_NMST_(exposed_zoomed).jpg |
+| 09.jpg | Sheepfold with flooded shell crater - geograph.org.uk - 5386242.jpg | Russel Wills | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Sheepfold_with_flooded_shell_crater_-_geograph.org.uk_-_5386242.jpg |
+| 10.jpg | Black Stitchel with water filled shell crater - geograph.org.uk - 5385311.jpg | Russel Wills | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Black_Stitchel_with_water_filled_shell_crater_-_geograph.org.uk_-_5385311.jpg |
+| 11.jpg | Members of Co A, 2nd Battalion, 320th Field Artillery, fight the Viet Cong from  | Sgt Bernie Mangiboyat, 69th Sig Bn (A) | Public domain | https://commons.wikimedia.org/wiki/File:Members_of_Co_A,_2nd_Battalion,_320th_Field_Artillery,_fight_the_Viet_Cong_from_a_shell_crater.jpg |
+| 12.jpg | Shell crater resulting form Japanese shelling on Fort Stevens.jpg | Unknown author Unknown author or not provided | Public domain | https://commons.wikimedia.org/wiki/File:Shell_crater_resulting_form_Japanese_shelling_on_Fort_Stevens.jpg |
+| 13.jpg | Overlapping shell craters - geograph.org.uk - 5386251.jpg | Russel Wills | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Overlapping_shell_craters_-_geograph.org.uk_-_5386251.jpg |
+| 14.jpg | The great offensive in the West. Engineers bridging a shell crater on the battle | Unknown author Unknown author or not provided | Public domain | https://commons.wikimedia.org/wiki/File:The_great_offensive_in_the_West._Engineers_bridging_a_shell_crater_on_the_battlefield_between_St._Quentin_and_Ham._April_1918_-_NARA_-_17391646.jpg |
+| 15.png | Santa Maria Crater - MER Opportunity (22374753097).png | Kevin M. Gill | Public domain | https://commons.wikimedia.org/wiki/File:Santa_Maria_Crater_-_MER_Opportunity_(22374753097).png |
+| 16.png | Gassendi crater rendering 1 1.png | Merikanto | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Gassendi_crater_rendering_1_1.png |

@@ -1,0 +1,88 @@
+{
+  "title": "Ridgefire",
+  "materials": [
+    "grass",
+    "ground",
+    "rock",
+    "stone",
+    "brick",
+    "concrete",
+    "rooftile",
+    "planks",
+    "bark",
+    "metal",
+    "rust",
+    "sand"
+  ],
+  "test": {
+    "seeds": [
+      1,
+      7,
+      23
+    ],
+    "ticks": 60000,
+    "checkEvery": 50,
+    "goals": [
+      {
+        "metric": "shots",
+        "min": 25
+      },
+      {
+        "metric": "hits",
+        "min": 6
+      },
+      {
+        "metric": "matches",
+        "min": 3,
+        "minGain": 1
+      },
+      {
+        "metric": "craters",
+        "min": 3
+      },
+      {
+        "metric": "blocks",
+        "min": 1
+      }
+    ]
+  },
+  "shots": [
+    {
+      "name": "aim",
+      "ticks": 30,
+      "hour": 10.5,
+      "cam": 0
+    },
+    {
+      "name": "own",
+      "ticks": 30,
+      "hour": 10.5,
+      "cam": 1,
+      "speed": 0
+    },
+    {
+      "name": "enemy",
+      "ticks": 30,
+      "hour": 10.5,
+      "cam": 2,
+      "speed": 0
+    },
+    {
+      "name": "field",
+      "ticks": 30,
+      "hour": 10.5,
+      "cam": 3,
+      "speed": 0
+    },
+    {
+      "name": "mid",
+      "ticks": 30,
+      "hour": 10.5,
+      "cam": 4,
+      "speed": 0
+    }
+  ],
+  "leaves": [
+    "plane"
+  ]
+}

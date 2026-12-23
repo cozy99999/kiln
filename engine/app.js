@@ -4,13 +4,14 @@ import { builtinAOContext, mrt, normalView, pass, screenUV } from 'three/tsl';
 import { ao } from 'three/addons/tsl/display/GTAONode.js';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { loadMaterials } from './materials.js';
+import { loadHdri } from './hdri.js';
 import { Sky } from './sky.js';
 import { Director } from './camera.js';
 import { Audio } from './audio.js';
 import { Hud } from './ui.js';
 import { Batch } from './batch.js';
 
-export async function runGame({ title, createSim, createView, simHz = 10, dayLength = 180, startHour = 9 }) {
+export async function runGame({ title, createSim, createView, simHz = 10, dayLength = 180, startHour = 9, speedControls = true, newWorld = true }) {
   const errors = [];
   addEventListener('error', (e) => errors.push(String(e.message)));
   addEventListener('unhandledrejection', (e) => errors.push(String(e.reason)));
@@ -67,15 +68,17 @@ export async function runGame({ title, createSim, createView, simHz = 10, dayLen
     batch(geometry, material, capacity, opts) { const b = new Batch(scene, geometry, material, capacity, opts); batches.push(b); return b; },
     time: 0,
   };
+  const env = await loadHdri();
+  if (env) engine.sky.useHdri(env);
   const sim = createSim(seed);
   const view = await createView(engine, sim);
-  const director = new Director(camera, renderer.domElement, view.shots, { hold: 18 });
+  const director = new Director(camera, renderer.domElement, view.shots, { hold: 18, cycle: view.cameras });
   engine.director = director;
 
   let speed = 1, acc = 0, hourFrozen = params.has('hour') ? Number(params.get('hour')) : null, clock = startHour;
   const step = () => { sim.step(); for (const e of sim.events.splice(0)) view.onEvent?.(e); };
 
-  const speeds = [['❚❚', 0], ['1×', 1], ['4×', 4], ['16×', 16]].map(([label, v]) => {
+  const speeds = (speedControls ? [['❚❚', 0], ['1×', 1], ['4×', 4], ['16×', 16]] : []).map(([label, v]) => {
     const b = engine.hud.button(label, () => { speed = v; speeds.forEach((s) => s.classList.toggle('on', s === b)); });
     b.classList.toggle('on', v === 1);
     return b;
@@ -85,7 +88,7 @@ export async function runGame({ title, createSim, createView, simHz = 10, dayLen
   director.onchange = (on) => auto.classList.toggle('on', on);
   engine.hud.button('Sound: off', (b) => { engine.audio.start(); const on = b.textContent.endsWith('off'); engine.audio.setMuted(!on); b.textContent = 'Sound: ' + (on ? 'on' : 'off'); });
   engine.audio.setMuted(true);
-  engine.hud.button('New world', () => { const u = new URL(location.href); u.searchParams.set('seed', 1 + Math.floor(Math.random() * 9999)); location.href = u; });
+  if (newWorld) engine.hud.button('New world', () => { const u = new URL(location.href); u.searchParams.set('seed', 1 + Math.floor(Math.random() * 9999)); location.href = u; });
 
   let last = performance.now(), frames = 0, fpsT = last, fps = 0;
   const frame = (now) => {
@@ -112,8 +115,9 @@ export async function runGame({ title, createSim, createView, simHz = 10, dayLen
     advance(n) { for (let i = 0; i < n; i++) step(); },
     setHour(h) { hourFrozen = h; },
     setSpeed(v) { speed = v; },
-    shot(i, t = 0) { director.setAuto(true); director.cut(i, t); },
-    view(cam) { director.setAuto(true); director.pin(cam); },
+    // used by tools/shot.mjs: the camera lands on the shot and stays locked to it
+    shot(i, t = 0) { director.setAuto(true); director.cut(i, t); director.rigid = true; },
+    view(cam) { director.setAuto(true); director.pin(cam); director.rigid = true; },
     stats: () => ({ fps, backend: webgpu ? 'webgpu' : 'webgl2', quality, drawCalls: renderer.info.render.drawCalls, triangles: renderer.info.render.triangles, tick: sim.tick, shots: view.shots.length, metrics: sim.metrics() }),
   });
   requestAnimationFrame(frame);

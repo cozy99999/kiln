@@ -7,10 +7,12 @@ const goal = new THREE.Vector3(), look = new THREE.Vector3();
 export class Director {
   /**
    * shots: array of (t, ctx) => ({pos:[x,y,z], look:[x,y,z], fov?, shift?}); each runs for `hold` seconds.
+   * cycle: only the first `cycle` shots take turns by themselves; the rest (close-ups for screenshots) show only when cut to.
    * shift [x, y] slides the picture (fractions of screen height) so the horizon can sit off-centre.
    */
-  constructor(camera, dom, shots, { hold = 16 } = {}) {
-    this.camera = camera; this.shots = shots; this.hold = hold;
+  constructor(camera, dom, shots, { hold = 16, cycle = shots.length } = {}) {
+    this.camera = camera; this.shots = shots; this.hold = hold; this.cycle = cycle;
+    this.rigid = false; // screenshots: follow the shot exactly, no easing
     this.i = 0; this.t = 0; this.auto = true;
     this.look = new THREE.Vector3();
     this.controls = new OrbitControls(camera, dom);
@@ -22,15 +24,16 @@ export class Director {
     this.pinned = null;
   }
   setAuto(on) { this.auto = on; this.controls.enabled = true; this.onchange?.(on); }
-  cut(i, t = 0) { this.i = i % this.shots.length; this.t = t; this.first = true; this.pinned = null; }
+  cut(i, t = 0) { this.i = i % this.shots.length; this.t = t; this.first = true; this.pinned = null; this.rigid = false; }
   /** Hold one exact viewpoint until the next cut (used for screenshots). */
   pin(view) { this.pinned = view; this.first = true; }
   update(dt, ctx) {
     if (!this.auto) { if (this.camera.view?.enabled) this.camera.clearViewOffset(); this.controls.update(); return; }
     this.t += dt;
-    if (!this.pinned && this.t > this.hold) { this.t = 0; this.i = (this.i + 1) % this.shots.length; }
+    if (!this.pinned && this.t > this.hold) { this.t = 0; this.i = (this.i + 1) % this.cycle; }
     const s = this.pinned || this.shots[this.i](this.t, ctx);
-    const k = this.first ? 1 : 1 - Math.exp(-dt * 1.6);
+    // a shot may return snap: true to follow rigidly (chase and cockpit cameras)
+    const k = this.first || this.rigid || s.snap ? 1 : 1 - Math.exp(-dt * 1.6);
     this.camera.position.lerp(goal.set(...s.pos), k);
     this.look.lerp(look.set(...s.look), k);
     this.camera.lookAt(this.look);

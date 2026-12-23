@@ -3,13 +3,29 @@ import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ROOT, gameDir, config } from './common.mjs';
 import { LIBRARY, manifest } from './textures.mjs';
+import { HDRI, LEAVES } from './assets.mjs';
+
+const dataUrl = async (type, file, hint) => {
+  try { return `data:${type};base64,` + (await readFile(file)).toString('base64'); }
+  catch { throw new Error(`asset not downloaded: run  node tools/kiln.mjs ${hint}`); }
+};
 
 // `import list from 'kiln:materials'`: only the texture sets named in game.json, inlined as data URLs.
 // Also points 'three' at the WebGPU build so engine, addons and games share one copy.
-const kiln = (names) => ({ name: 'kiln', setup(b) {
+const kiln = ({ materials: names = [], hdri = null, leaves = [] }) => ({ name: 'kiln', setup(b) {
   b.onResolve({ filter: /^three$/ }, () => ({ path: path.join(ROOT, 'node_modules', 'three', 'build', 'three.webgpu.js') }));
   b.onResolve({ filter: /^kiln:materials$/ }, () => ({ path: 'materials', namespace: 'kiln' }));
-  b.onLoad({ filter: /.*/, namespace: 'kiln' }, async () => {
+  b.onResolve({ filter: /^kiln:(hdri|leaves)$/ }, (a) => ({ path: a.path.slice(5), namespace: 'kiln' }));
+  b.onLoad({ filter: /^hdri$/, namespace: 'kiln' }, async () => ({ loader: 'js',
+    contents: `export default ${JSON.stringify(hdri && await dataUrl('application/octet-stream', path.join(HDRI, hdri + '.hdr'), 'hdri ' + hdri))};` }));
+  b.onLoad({ filter: /^leaves$/, namespace: 'kiln' }, async () => {
+    const list = [];
+    for (const n of leaves) list.push({ name: n,
+      color: await dataUrl('image/jpeg', path.join(LEAVES, n, 'color.jpg'), `leaves ${n}=<LeafSetId>`),
+      opacity: await dataUrl('image/jpeg', path.join(LEAVES, n, 'opacity.jpg'), `leaves ${n}=<LeafSetId>`) });
+    return { loader: 'js', contents: `export default ${JSON.stringify(list)};` };
+  });
+  b.onLoad({ filter: /^materials$/, namespace: 'kiln' }, async () => {
     const have = await manifest();
     const list = [];
     for (const n of names) {
@@ -26,7 +42,7 @@ const kiln = (names) => ({ name: 'kiln', setup(b) {
 export async function build(name) {
   const dir = gameDir(name), cfg = await config(name);
   const out = await esbuild({
-    plugins: [kiln(cfg.materials || [])],
+    plugins: [kiln(cfg)],
     entryPoints: [path.join(dir, 'main.js')], bundle: true, format: 'esm', minify: true, write: false,
     loader: { '.glb': 'binary' }, nodePaths: [path.join(ROOT, 'node_modules')], logLevel: 'silent',
   });

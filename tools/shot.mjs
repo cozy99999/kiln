@@ -40,15 +40,23 @@ export async function shot(name, { width, height, query = '' } = {}) {
     const js = async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result.value;
     await send('Runtime.enable'); await send('Page.enable');
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
-    await send('Page.navigate', { url: pathToFileURL(file).href + (query ? '?' + query : '') });
-    for (let i = 0; i < 100; i++) { await sleep(150); if (await js('!!window.__kiln?.ready')) break; }
-    if (!(await js('!!window.__kiln?.ready'))) throw new Error('game never became ready: ' + errors.join(' / '));
+    const load = async () => {
+      await send('Page.navigate', { url: 'about:blank' });
+      await send('Page.navigate', { url: pathToFileURL(file).href + (query ? '?' + query : '') });
+      for (let i = 0; i < 100; i++) { await sleep(150); if (await js('!!window.__kiln?.ready')) break; }
+      if (!(await js('!!window.__kiln?.ready'))) throw new Error('game never became ready: ' + errors.join(' / '));
+    };
+    await load();
     const gpu = await js("(()=>{const g=document.createElement('canvas').getContext('webgl2');const e=g.getExtension('WEBGL_debug_renderer_info');return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'unknown'})()");
     // a query ("quality=low", "gpu=webgl") shoots into shots/<query>/ so the default set stays put
     const out = path.join(gameDir(name), 'shots', query.replace(/[^a-z0-9=]+/gi, '_'));
     await mkdir(out, { recursive: true });
     await js('__kiln.setSpeed(0)');
+    let last = 0;
     for (const s of cfg.shots) {
+      // the sim only runs forwards: a shot at an earlier tick starts the game again
+      if ((s.ticks ?? 1) < last) { errors.push(...(await js('__kiln.errors'))); await load(); await js('__kiln.setSpeed(0)'); }
+      last = s.ticks ?? 1;
       // "pos" + "look" give an exact viewpoint; otherwise "cam" picks one of the view's shots
       const camera = s.pos ? `__kiln.view(${JSON.stringify({ pos: s.pos, look: s.look, fov: s.fov, shift: s.shift })})` : `__kiln.shot(${s.cam ?? 0}, ${s.t ?? 0})`;
       await js(`__kiln.advance(Math.max(0, ${s.ticks ?? 1} - __kiln.sim.tick)); __kiln.setHour(${s.hour ?? 11}); ${camera}; __kiln.setSpeed(${s.speed ?? 1})`);

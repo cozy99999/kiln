@@ -1,13 +1,16 @@
 // Looks only: reads the sim, never changes it.
 import * as THREE from 'three';
-import { forgeMaterial } from '../../engine/forge.js';
 import { orbit } from '../../engine/camera.js';
-import { track, place } from './track.js';
+import { track, place, HALF } from './track.js';
 import { safeSpeed, LAPS } from './sim.js';
 import { buildTerrain, SUMMIT } from './terrain.js';
 import { buildRoad } from './road.js';
 import { buildCity } from './city.js';
-import { carBody, wheelGeometry } from './cars.js';
+import { buildBay } from './bay.js';
+import { buildStreet } from './street.js';
+import { makeCar } from '../../engine/vehicle.js';
+import { buildTrees, buildParked } from './scenery.js';
+import { dressCar } from './cardetail.js';
 import { createRaceHud } from './hud.js';
 
 const CAMERAS = ['Chase', 'City', 'Hairpin', 'Summit'];
@@ -16,24 +19,18 @@ export async function createView(engine, sim) {
   const { scene, camera } = engine;
   const ground = buildTerrain(scene);
   buildRoad(scene);
-  buildCity(scene, ground);
-  const mat = forgeMaterial({ roughness: 0.32, metalness: 0.25 });
-  const wheel = wheelGeometry();
-  const brakeGeo = new THREE.BoxGeometry(0.07, 0.17, 0.5), brakeMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 0.12, 0.05) });
-  const solid = (geo, m) => { const mesh = new THREE.Mesh(geo, m); mesh.castShadow = mesh.receiveShadow = true; return mesh; };
-
-  const cars = sim.cars.map((c) => {
-    const root = new THREE.Group(), body = new THREE.Group();
-    body.add(solid(carBody(c.paint), mat));
-    const brakes = new THREE.Group();
-    for (const z of [-0.66, 0.66]) { const b = new THREE.Mesh(brakeGeo, brakeMat); b.position.set(-2.41, 0.68, z); brakes.add(b); }
-    body.add(brakes);
-    const wheels = [];
-    for (const x of [-1.45, 1.45]) for (const z of [-0.93, 0.93]) { const w = solid(wheel, mat); w.position.set(x, 0.43, z); wheels.push(w); root.add(w); }
-    root.add(body);
-    root.rotation.order = 'YZX';
-    scene.add(root);
-    return { root, body, wheels, brakes, v: 0, spin: 0 };
+  buildBay(scene);
+  buildStreet(scene);
+  const spots = buildCity(scene, ground);
+  await buildTrees(scene, spots.trees);
+  buildParked(scene, spots.parked);
+  const STYLES = ['coupe', 'sedan', 'hatch', 'coupe', 'sedan', 'coupe'];
+  const cars = sim.cars.map((c, i) => {
+    const style = c.you ? 'coupe' : STYLES[i % STYLES.length];
+    const car = dressCar(makeCar({ paint: c.paint, style, wheel: ['spoke', 'multi', 'dish'][[...c.paint].reduce((a, ch) => a + ch.charCodeAt(0), 0) % 3] }), style);
+    car.group.rotation.order = 'YZX';
+    scene.add(car.group);
+    return { car, root: car.group, body: car.body, brakes: car.brakes, v: 0 };
   });
   // a marker that floats over your own car
   const marker = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.7, 4).rotateX(Math.PI), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.3, 1.4, 2.6) }));
@@ -41,7 +38,23 @@ export async function createView(engine, sim) {
 
   // tyre smoke: one instanced pool
   const PUFFS = 120;
-  const smoke = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ color: '#d9d9de', transparent: true, opacity: 0.24, depthWrite: false }), PUFFS);
+  // soft, ragged sprites that always face the camera: a cloud has no edge and no facets
+  const puffTex = (() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g = c.getContext('2d');
+    for (let i = 0; i < 70; i++) {
+      const a = i * 2.4, d = 40 * Math.sqrt(i / 70), x = 64 + Math.cos(a) * d, y = 64 + Math.sin(a) * d, r = 10 + (i * 7) % 15;
+      const fill = g.createRadialGradient(x, y, 0, x, y, r);
+      fill.addColorStop(0, 'rgba(255,255,255,0.22)'); fill.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = fill; g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  })();
+  const smoke = new THREE.InstancedMesh(new THREE.PlaneGeometry(2.6, 2.6), new THREE.MeshBasicMaterial({ map: puffTex, color: '#c9c8c6', transparent: true, opacity: 0.55, depthWrite: false }), PUFFS);
+  const turn = new THREE.Quaternion(), roll = new THREE.Quaternion(), Z = new THREE.Vector3(0, 0, 1), at = new THREE.Vector3(), scale = new THREE.Vector3();
   smoke.frustumCulled = false;
   const puffs = Array.from({ length: PUFFS }, () => ({ age: 9, x: 0, y: 0, z: 0 }));
   const m4 = new THREE.Matrix4();
@@ -52,9 +65,8 @@ export async function createView(engine, sim) {
   function pose(c, o, dt) {
     place(c.p, c.d, p);
     o.root.position.set(p.x, p.y + 0.05, p.z);
-    o.root.rotation.set(0, Math.atan2(-p.tz, p.tx) - c.yaw, Math.atan(p.slope));
-    o.spin -= c.v * dt / 0.43;
-    for (const w of o.wheels) w.rotation.z = o.spin;
+    o.root.rotation.set(0, Math.atan2(-p.tz, p.tx) - c.yaw - c.spin, Math.atan(p.slope));
+    o.car.spin(c.v * dt / o.car.radius);
     // body lean in corners, dive under braking
     const bend = track.curve[track.wrap(Math.floor(((c.p % track.length) + track.length) % track.length))];
     const roll = THREE.MathUtils.clamp(-bend * c.v * c.v * 0.0022, -0.07, 0.07);
@@ -62,7 +74,7 @@ export async function createView(engine, sim) {
     o.body.rotation.x += (roll - o.body.rotation.x) * Math.min(1, dt * 8);
     o.body.rotation.z += ((braking ? -0.022 : 0) - o.body.rotation.z) * Math.min(1, dt * 8);
     o.brakes.visible = braking;
-    if ((c.slide > 0.6 || c.wobble > 1.2) && c.v > 14 && puffWait <= 0) {
+    if ((c.slide > 0.4 || c.spinT > 0) && c.v > 14 && puffWait <= 0) {
       for (const side of [-0.9, 0.9]) {
         const u = puffs[puffAt++ % PUFFS];
         place(c.p - 1.8, c.d + side, q);
@@ -92,12 +104,28 @@ export async function createView(engine, sim) {
       return { pos: [p.x, p.y + 9, p.z], look: [q.x, q.y + 1, q.z], fov: Math.max(30, 58 - far * 0.3) };
     },
     orbit({ center: () => [SUMMIT.x, 62, SUMMIT.z], radius: 125, height: 34, speed: 0.05, start: -2.1, fov: 52 }),
+    // close-ups for the screenshot set only: the C key cycles the four cameras above
+    () => { // car
+      const me = sim.player();
+      place(me.p + 4, me.d + (me.d > 0 ? -3 : 3), p);
+      place(me.p, me.d, q);
+      return { pos: [p.x, p.y + 1.4, p.z], look: [q.x, q.y + 0.55, q.z], fov: 38, snap: true };
+    },
+    () => { // houses
+      place(96, 1.5, p);
+      place(112, HALF + 7, q);
+      return { pos: [p.x, p.y + 2.2, p.z], look: [q.x, q.y + 5, q.z], fov: 50 };
+    },
+    () => { // street tree
+      const t = spots.trees.find((u) => u.near);
+      return { pos: [t.x + 7, t.y + 3, t.z + 7], look: [t.x, t.y + 3.6 * t.s + 1, t.z], fov: 46 };
+    },
   ];
-  const cycle = () => { const d = engine.director; d.setAuto(true); d.cut((d.i + 1) % shots.length); hud.say(CAMERAS[d.i] + ' camera', 1.2); };
+  const cycle = () => { const d = engine.director; d.setAuto(true); d.cut((d.i + 1) % CAMERAS.length); hud.say(CAMERAS[d.i] + ' camera', 1.2); };
   addEventListener('keydown', (e) => { if (e.code === 'KeyC' && !e.repeat) cycle(); });
   engine.hud.button('Camera (C)', cycle);
-  engine.scene.fog.near = 230;
-  engine.scene.fog.far = 1000;
+  engine.scene.fog.near = 280;
+  engine.scene.fog.far = 1900;
   const hud = createRaceHud();
 
   // ---- engine noise for your car, once sound is switched on ----
@@ -122,6 +150,7 @@ export async function createView(engine, sim) {
 
   return {
     shots,
+    cameras: CAMERAS.length, // the other shots are close-ups for screenshots
     update(dt, time) {
       const me = sim.player();
       puffWait -= dt;
@@ -133,7 +162,8 @@ export async function createView(engine, sim) {
         const u = puffs[i];
         u.age += dt;
         const size = u.age < 0.7 ? 0.16 + u.age * 0.9 * (1 - u.age * 0.7) : 0;
-        m4.makeScale(size, size * 0.7, size).setPosition(u.x, u.y + u.age * 0.6, u.z);
+        turn.copy(camera.quaternion).multiply(roll.setFromAxisAngle(Z, i * 2.1 + u.age));
+        m4.compose(at.set(u.x, u.y + u.age * 0.6, u.z), turn, scale.setScalar(size));
         smoke.setMatrixAt(i, m4);
       }
       smoke.instanceMatrix.needsUpdate = true;
@@ -149,7 +179,7 @@ export async function createView(engine, sim) {
         if (!chasing || lastP === null || Math.abs(me.p - lastP) > 20) camY = v.pos[1];
         lastP = chasing ? me.p : null;
         camY += (v.pos[1] - camY) * Math.min(1, dt * 12);
-        shake = chasing ? Math.max(me.wobble * 0.14, me.slide * 0.05) : 0;
+        shake = chasing ? Math.max(me.spinT * 0.1, me.slide * 0.05) : 0;
         eye.set(v.pos[0] + Math.sin(time * 47) * shake, camY + Math.sin(time * 61) * shake, v.pos[2]);
         aim.set(...v.look);
         camera.position.copy(eye);
@@ -170,7 +200,7 @@ export async function createView(engine, sim) {
       if (e.type === 'count') { audio.sfx('click'); }
       else if (e.type === 'go') { hud.say('GO!', 1); audio.sfx('good'); }
       else if (e.type === 'lap' && e.lap <= LAPS) hud.say((e.lap === LAPS ? 'FINAL LAP' : 'LAP ' + e.lap) + '<span>last lap ' + e.t.toFixed(1) + ' s</span>', 1.6);
-      else if (e.type === 'crash' && e.you) { hud.say('TOO FAST!<span>ease off before the bend</span>', 1.3); audio.sfx('alarm'); }
+      else if (e.type === 'crash' && e.you) { hud.say('SPIN!<span>ease off before the bend</span>', 1.3); audio.sfx('alarm'); }
       else if (e.type === 'finish') audio.sfx('good');
       else if (e.type === 'reset') lastP = null;
     },

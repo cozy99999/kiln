@@ -1,10 +1,11 @@
 // Race logic, pure and seeded. The driver only works the gas; steering is automatic.
 import { rng, hashNumbers } from '../../engine/rng.js';
-import { track, HALF } from './track.js';
+import { track, HALF, GRIP } from './track.js';
 
 const DT = 1 / 60, G = 9.81;
 export const LAPS = 3;
 export const TOP = 66;                       // flat-road top speed, m/s
+const SPIN_OVER = 0.6, SPIN_TIME = 1.6, SPIN_EXIT = 9, RECOVER = 1;
 const POWER = 17, BRAKE = 24, LENGTH = 4.6, WIDTH = 2.1;
 export const RIVALS = [
   { name: 'VOSS', paint: '#d23b2f', corner: 0.975, top: 0.98, err: 0.07 },
@@ -41,7 +42,7 @@ export function createSim(seed, { pilot = 'bot' } = {}) {
     // you start at the back of the grid
     sim.cars = [...RIVALS, YOU].map((c, i) => ({
       ...c, you: c === YOU, p: -10 - i * 7, v: 0, d: i % 2 ? 3 : -3, dv: 0, yaw: 0, wobble: 0, slide: 0, draft: 0, gas: false,
-      lap: 0, lapStart: 0, lapTimes: [], time: 0, done: false, mistake: 0, corner0: c.corner, form: 0.99 + R() * 0.02,
+      slip: 0, side: 0, spin: 0, spinT: 0, spinDir: 1, lap: 0, lapStart: 0, lapTimes: [], time: 0, done: false, mistake: 0, corner0: c.corner, form: 0.99 + R() * 0.02,
     }));
     sim.events.push({ type: 'reset' });
   };
@@ -89,10 +90,27 @@ export function createSim(seed, { pilot = 'bot' } = {}) {
     a -= G * track.slope[i] * (c.gas ? 0.6 : 1);
     if (c.wobble > 0) a = Math.min(a, 3.5);
 
-    // too fast for the bend: the tyres let go and the car runs wide
-    const lim = track.limit[i], over = c.wobble > 0 ? 0 : Math.max(0, c.v / lim - 1.04);
+    // Too fast for the bend: the tyres let go and the car drifts to the outside, a little more every moment it is
+    // still over. Much too fast, or into the barrier, and it spins. The slide never turns round on the driver: it
+    // keeps the side it started on, even when the road bends the other way.
+    const spinning = c.spinT > 0;
+    const lim = track.limit[i], over = spinning || c.wobble > 0 ? 0 : Math.max(0, c.v / lim - 1.04);
+    const outside = -Math.sign(track.curve[i]);
+    if (over > 0 && Math.abs(c.slip) < 0.3) c.side = outside;
     c.slide += (Math.min(1, over * 6) - c.slide) * 0.2;
-    if (over > 0) a -= 30 * over;
+    if (spinning) {
+      a = (SPIN_EXIT - c.v) * 2.2;
+      c.slip *= 0.97;
+      c.spinT = Math.max(0, c.spinT - DT);
+      const t = 1 - c.spinT / SPIN_TIME;
+      c.spin = c.spinT > 0 ? c.spinDir * Math.PI * 2 * t * (2 - t) : 0;   // one full turn, slowing as it comes round
+      if (c.spinT === 0) c.wobble = RECOVER;
+    } else if (over > 0 && outside === c.side) {
+      // the cornering force the tyres cannot give, m/s^2
+      const excess = Math.min(14, GRIP * ((c.v / lim) ** 2 - 1));
+      c.slip = Math.max(-9, Math.min(9, c.slip + c.side * excess * DT));
+      a -= 30 * over;
+    } else c.slip *= 0.92;                                               // grip comes back
     c.v = Math.max(0, Math.min(TOP * 1.2, c.v + a * DT));
 
     // steering: the racing line hugs the inside of the bend that is coming
@@ -100,21 +118,27 @@ export function createSim(seed, { pilot = 'bot' } = {}) {
     let lane = Math.max(-1, Math.min(1, bend * 45)) * (HALF - 2.8);
     if (ahead && gap < 9 + c.v * 0.3 && Math.abs(ahead.d - lane) < 2.6 && ahead.v < c.v + 6)
       lane = ahead.d + (ahead.d > 0 ? -3.2 : 3.2);
-    const steer = Math.max(-5, Math.min(5, (lane - c.d) * 1.6));
+    // no steering while the tyres are sliding, and only gently just after a spin
+    const hands = spinning || c.slide > 0.05 ? 0 : 1, most = 5 - 3.8 * Math.min(1, c.wobble);
+    const steer = Math.max(-most, Math.min(most, (lane - c.d) * 1.6)) * hands;
     c.dv += (steer - c.dv) * 0.12;
-    const out = -Math.sign(track.curve[i]) * Math.max(0, over - 0.03) * 55;
     const before = c.d;
-    c.d += (c.dv + out) * DT * (c.v > 3 ? 1 : c.v / 3);
-    c.yaw = Math.atan2((c.d - before) / DT, Math.max(12, c.v));
+    c.d += (c.dv + c.slip) * DT * (c.v > 3 ? 1 : c.v / 3);
+    // the nose follows the path, except in a drift, where the tail steps out and the nose stays turned in
+    c.yaw = Math.atan2(c.dv, Math.max(12, c.v)) - (spinning ? 0 : c.slip * 0.03);
 
+    const spinOut = () => {
+      c.spinT = SPIN_TIME; c.spinDir = -c.side || 1; c.mistake = 0;
+      if (c.you) sim.crashes++;
+      sim.events.push({ type: 'crash', you: c.you, s, side: c.side });
+    };
+    if (over > SPIN_OVER) spinOut();
     const wall = HALF - 1.15;
     if (Math.abs(c.d) > wall) {
       c.d = Math.sign(c.d) * wall;
-      if (over > 0.1) { // a real hit
-        c.v = Math.min(c.v * 0.25, 9); c.wobble = 2.4; c.dv = -Math.sign(c.d) * 3; c.mistake = 0;
-        if (c.you) sim.crashes++;
-        sim.events.push({ type: 'crash', you: c.you, s, side: Math.sign(c.d) });
-      } else { if (over > 0) c.v *= 0.99; c.dv = 0; }
+      if (over > 0.1) { c.v *= 0.6; if (c.spinT === 0) spinOut(); }     // a real hit
+      else if (over > 0 || Math.abs(c.slip) > 1) c.v *= 0.99;            // scraping along it
+      c.dv = 0; c.slip = 0;                                              // it stays on that side: no bounce back
     }
     c.wobble = Math.max(0, c.wobble - DT);
     c.p += c.v * DT;

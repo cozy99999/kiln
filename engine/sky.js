@@ -61,6 +61,13 @@ export class Sky {
     this.haze = 0; // 0 clear .. 1 washed-out city air
     this.cloudLight = uniform(1);
   }
+  /** Use a loaded HDRI (engine/hdri.js) as sky and soft light. The sun then stands where the photo has it. */
+  useHdri(env) {
+    this.hdri = env;
+    this.scene.environment = this.scene.background = env.texture;
+    this.dome.visible = false;
+    this.setHour(this.hour);
+  }
   /** Swap the clear gradient for a blue sky with broken cloud (a daylight look; it dims at night). */
   clouds() {
     const m = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, fog: false });
@@ -102,6 +109,15 @@ export class Sky {
     const ang = day ? (this.hour - 6) / 12.8 * Math.PI : ((this.hour - 18.8 + 24) % 24) / 11.2 * Math.PI;
     const dir = new THREE.Vector3(Math.cos(ang), Math.max(0.16, Math.sin(ang) * 0.95), 0.45).normalize();
     this.uniforms.sunDir.value.copy(dir);
+    if (this.hdri) { // a fixed photographed sky: the hour only tints the sun and dims everything at night
+      const lit = 1 - night.value * 0.85;
+      dir.copy(this.hdri.sunDir);
+      this.scene.backgroundIntensity = lit;
+      this.scene.environmentIntensity = lit * 0.9;
+      this.hemi.intensity *= 0.3;
+      this.fog.color.copy(this.hdri.horizon).multiplyScalar(lit);
+      this.uniforms.sunDir.value.copy(dir);
+    }
     this.sun.position.copy(dir).multiplyScalar(this.radius * 2);
   }
 }
