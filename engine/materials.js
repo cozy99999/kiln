@@ -54,8 +54,14 @@ export async function loadMaterials({ size = 1024, anisotropy = 8 } = {}) {
     const mean = sum.map((s) => Math.max(s / (size * size), 0.01));
     info.mean.setRGB(...mean);
     const lut = mean.map((m) => Uint8Array.from({ length: 256 }, (_, v) => toSrgb(toLinear[v] / m * 0.5)));
+    // A near-pure colour (red paint) cannot be tinted channel by channel: its grey chips would turn
+    // into the tint's complement. Such sets keep only their brightness.
+    const neutral = 1 - Math.min(...mean) / Math.max(...mean) > 0.9;
+    const luma = (r, g, b) => 0.2126 * toLinear[r] + 0.7152 * toLinear[g] + 0.0722 * toLinear[b];
+    const meanLuma = 0.2126 * mean[0] + 0.7152 * mean[1] + 0.0722 * mean[2];
     for (let p = 0; p < bytes; p += 4) {
-      for (let c = 0; c < 3; c++) albedo[at + p + c] = lut[c][px[p + c]];
+      const grey = neutral ? toSrgb(luma(px[p], px[p + 1], px[p + 2]) / meanLuma * 0.5) : 0;
+      for (let c = 0; c < 3; c++) albedo[at + p + c] = neutral ? grey : lut[c][px[p + c]];
       albedo[at + p + 3] = 255;
     }
     normal.set(pixels(nrm, size, ctx), at);

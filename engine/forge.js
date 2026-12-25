@@ -1,12 +1,12 @@
 // Forge: procedural assets from code. Parts are merged into ONE geometry with per-vertex
 // colour + "glow" (lit at night) + uv + texture layer, so every asset draws with one shared material and instances cheaply.
 import * as THREE from 'three';
-import { attribute, float, normalMap, positionWorld, normalWorldGeometry, select, texture, transformNormalToView, uniform, uv, varying, vec2, vec3, floor, atan, mix, mx_noise_float, cameraPosition, dot, smoothstep } from 'three/tsl';
+import { attribute, float, normalMap, normalGeometry, positionGeometry, positionWorld, normalWorldGeometry, select, texture, transformNormalToView, uniform, uv, varying, vec2, vec3, floor, atan, mix, mx_noise_float, cameraPosition, dot, fract, smoothstep, step } from 'three/tsl';
 import { arrays, material } from './materials.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-const tmpColor = new THREE.Color();
+const tmpColor = new THREE.Color(), tmpScale = new THREE.Vector3();
 const white = new THREE.Color(1, 1, 1);
 
 // Project UVs along each triangle's main axis, so textures keep a true world size on any shape.
@@ -48,6 +48,9 @@ export class Forge {
       new THREE.Vector3(...(opts.at || [0, 0, 0])),
       new THREE.Quaternion().setFromEuler(new THREE.Euler(...(opts.rot || [0, 0, 0]), opts.order || 'XYZ')),
       new THREE.Vector3(...(typeof opts.scale === 'number' ? [opts.scale, opts.scale, opts.scale] : opts.scale || [1, 1, 1])));
+    g.computeBoundingBox();
+    const size = g.boundingBox.getSize(new THREE.Vector3()).multiply(tmpScale.setFromMatrixScale(m)).toArray().sort((a, b) => b - a);
+    g.userData = { size, tier: opts.tier };   // engine/chunks.js sorts parts by it
     g.applyMatrix4(m);
     const n = g.attributes.position.count;
     const col = new Float32Array(n * 3), glow = new Float32Array(n).fill(opts.glow || 0);
@@ -110,27 +113,63 @@ const lift = (o, dy) => ({ ...o, at: [o.at?.[0] || 0, (o.at?.[1] || 0) + dy, o.a
 export const night = uniform(0);
 
 /** The one material for forge geometry. Call after the engine has loaded materials (i.e. inside createView). */
-export function forgeMaterial({ roughness = 0.82, metalness = 0.02, flatShading = false, side = THREE.FrontSide, weather = 0, ground = 0, reflect = 0 } = {}) {
+export function forgeMaterial({ roughness = 0.82, metalness = 0.02, flatShading = false, side = THREE.FrontSide, weather = 0, ground = 0, reflect = 0, objectSpace = false, chips = 0, scorch = 0, rooms = false } = {}) {
   const m = new THREE.MeshStandardNodeMaterial({ vertexColors: true, flatShading, side });
   const surf = varying(attribute('layer', 'vec2')), layer = surf.x, gloss = surf.y, index = layer.add(0.5).toInt(), flat = layer.lessThan(0.5);
   const sample = (key) => texture(arrays[key], uv()).depth(index);
   const orm = sample('orm');
   m.colorNode = vec3(sample('albedo').rgb.mul(2));   // vertex colour multiplies this
-  // weather: soot blotches, rain streaks, speckle and a dirty band above `ground`. World space, so static meshes only.
+  // Where the wear is painted: world space for buildings, the mesh's own space for things that move (or it slides over them).
+  const p = objectSpace ? positionGeometry : positionWorld, facing = objectSpace ? normalGeometry : normalWorldGeometry;
+  // weather: soot blotches, rain streaks, speckle and a dirty band above `ground`.
   if (weather > 0) {
-    const p = positionWorld;
     const blotch = mx_noise_float(p.mul(1.1)).max(0).mul(0.55);
-    const streak = mx_noise_float(vec3(p.x.mul(6.5), p.y.mul(0.45), p.z.mul(6.5))).max(0).mul(0.6).mul(normalWorldGeometry.y.abs().oneMinus());
+    const streak = mx_noise_float(vec3(p.x.mul(6.5), p.y.mul(0.45), p.z.mul(6.5))).max(0).mul(0.6).mul(facing.y.abs().oneMinus());
     const base = p.y.sub(ground).div(0.9).oneMinus().clamp(0, 1).mul(0.35);
     const speck = mx_noise_float(p.mul(14)).mul(0.16);
     const dirt = blotch.add(streak).add(base).mul(weather).clamp(0, 0.7);
     m.colorNode = m.colorNode.mul(mix(vec3(1), vec3(0.42, 0.38, 0.33), dirt)).mul(speck.mul(weather).add(1));
   }
-  m.roughnessNode = select(flat, mix(float(roughness), float(0.07), gloss), orm.g);
-  m.metalnessNode = select(flat, mix(float(metalness), float(0.75), gloss), orm.b);
+  let rough = select(flat, mix(float(roughness), float(0.07), gloss), orm.g);
+  let metal = select(flat, mix(float(metalness), float(0.75), gloss), orm.b);
+  // chips: paint knocked off down to bare metal, in patches with ragged rims.
+  if (chips > 0) {
+    const n = mx_noise_float(p.mul(4.3)).add(mx_noise_float(p.mul(19)).mul(0.45));
+    const at = 0.78 - chips * 0.35;
+    const chip = smoothstep(at, at + 0.04, n).mul(varying(attribute('glow', 'float')).step(0.01).oneMinus());
+    const tone = varying(attribute('color', 'vec3')).max(0.015);   // vertex colour still multiplies, so divide it out
+    m.colorNode = mix(m.colorNode, vec3(0.3, 0.28, 0.26).div(tone), chip);
+    rough = mix(rough, float(0.38), chip);
+    metal = mix(metal, float(0.85), chip);
+  }
+  // scorch: burnt black from the mesh's base up to this height, with an uneven edge.
+  if (scorch > 0) {
+    const lick = mx_noise_float(vec3(p.x.mul(5), p.y.mul(1.2), p.z.mul(5))).mul(0.55);
+    const burn = p.y.div(scorch).add(lick).oneMinus().clamp(0, 1).pow(0.7);
+    m.colorNode = m.colorNode.mul(mix(vec3(1), vec3(0.1, 0.085, 0.075), burn));
+    rough = mix(rough, float(0.9), burn);
+    metal = metal.mul(burn.oneMinus());
+  }
+  m.roughnessNode = rough;
+  m.metalnessNode = metal;
   m.aoNode = orm.r;
   if (!flatShading) m.normalNode = normalMap(sample('normal'));
-  m.emissiveNode = vec3(1.0, 0.66, 0.28).mul(varying(attribute('glow', 'float'))).mul(night).mul(2.2);
+  // `rooms`: for windows seen from the street. Lamps in a saturated colour shine in it. Panes get a room: its lamp colour comes from the pane's own glow value, and furniture and curtains break it up.
+  const glow = varying(attribute('glow', 'float'));
+  m.emissiveNode = vec3(1.0, 0.66, 0.28).mul(glow).mul(night).mul(2.2);
+  if (rooms) {
+    const own = varying(attribute('color', 'vec3'));
+    const lamp = fract(glow.mul(37.3).add(0.21));
+    const room = mix(mix(vec3(1.0, 0.47, 0.17), vec3(1.0, 0.72, 0.44), smoothstep(0.15, 0.7, lamp)), vec3(0.62, 0.82, 1.0), step(0.84, lamp));
+    // curtains hang: broad drawn or open stretches along the wall, fine upright folds, brighter toward the ceiling lamp
+    const along = positionWorld.x.mul(normalWorldGeometry.z).sub(positionWorld.z.mul(normalWorldGeometry.x)), up = positionWorld.y;
+    const drawn = smoothstep(-0.1, 0.12, mx_noise_float(vec3(along.mul(1.5), up.mul(0.12), glow.mul(91))));
+    const folds = mx_noise_float(vec3(along.mul(16), up.mul(0.35), glow.mul(17))).mul(0.3).add(0.85);
+    const inside = mx_noise_float(vec3(along.mul(1.1), up.mul(1.6), glow.mul(53))).mul(0.6).add(0.55).clamp(0.12, 1.1);
+    const clutter = mix(inside, folds, drawn);
+    const chroma = own.r.max(own.g).max(own.b).sub(own.r.min(own.g).min(own.b));
+    m.emissiveNode = mix(room.mul(clutter), own.mul(1.6), smoothstep(0.3, 0.55, chroma)).mul(glow).mul(night).mul(1.9);
+  }
   // reflect: very glossy flat faces (glass) mirror an imagined skyline and sky, so no two windows look alike. Static meshes only.
   if (reflect > 0) {
     const n = normalWorldGeometry, v = cameraPosition.sub(positionWorld).normalize();
@@ -148,7 +187,7 @@ export function forgeMaterial({ roughness = 0.82, metalness = 0.02, flatShading 
 }
 
 /** For terrain and other big surfaces: the texture is laid flat in world space, vertex colours (if any) tint it. */
-export function groundMaterial(name, { color = null, tile, vertexColors = false, roughness, flatShading = false, bump = 1 } = {}) {
+export function groundMaterial(name, { color = null, tile, vertexColors = false, roughness, flatShading = false, bump = 1, triplanar = false, drift = null, macro = 0, wet = null } = {}) {
   const set = material(name);
   const m = new THREE.MeshStandardNodeMaterial({ vertexColors, flatShading });
   const tint = uniform(new THREE.Color(1, 1, 1));
@@ -156,14 +195,59 @@ export function groundMaterial(name, { color = null, tile, vertexColors = false,
   const size = vec2(...(tile ? [tile, tile] : set.tile));
   const at = vec2(positionWorld.x, positionWorld.z.negate()).div(size);
   const sample = (key) => texture(arrays[key], at).depth(set.layer);
-  const orm = sample('orm');
-  m.colorNode = sample('albedo').rgb.mul(2).mul(tint);
-  m.roughnessNode = roughness == null ? orm.g : float(roughness);
+  // triplanar: steep faces get the texture from the side, so crater walls and cliffs are not stretched into stripes.
+  const sides = [vec2(positionWorld.z, positionWorld.y).div(size), vec2(positionWorld.x, positionWorld.y).div(size)];
+  const w0 = normalWorldGeometry.abs().pow(vec3(6));
+  const w = w0.div(w0.x.add(w0.y).add(w0.z));
+  const side = (key, i) => texture(arrays[key], sides[i]).depth(set.layer);
+  const blend = (key) => triplanar ? sample(key).mul(w.y).add(side(key, 0).mul(w.x)).add(side(key, 1).mul(w.z)) : sample(key);
+  let orm = blend('orm'), albedo = blend('albedo').rgb;
+  // drift: a second material (sand, gravel, moss) lying in patches and filling the low parts of the first one, which
+  // is what stops a large surface reading as one repeated tile. { name, tile, size: patch metres, cover 0..1, edge }
+  let lie = null, over = null;
+  if (drift) {
+    over = material(drift.name);
+    const uvd = vec2(positionWorld.x, positionWorld.z.negate()).div(vec2(drift.tile ?? over.tile[0], drift.tile ?? over.tile[1]));
+    const read = (key) => texture(arrays[key], uvd).depth(over.layer);
+    const field = positionWorld.xz.div(drift.size ?? 11);
+    const patch = mx_noise_float(vec3(field.x, 0.37, field.y)).add(mx_noise_float(vec3(field.x.mul(3.1), 4.2, field.y.mul(3.1))).mul(0.45));
+    const hollow = float(1).sub(orm.r).add(float(0.5).sub(albedo.g).max(0));
+    const amount = patch.mul(0.5).add(hollow.mul(0.45)).add((drift.cover ?? 0.45) - 0.5);
+    lie = smoothstep(-(drift.edge ?? 0.12), drift.edge ?? 0.12, amount).mul(normalWorldGeometry.y.abs().pow(4));
+    albedo = mix(albedo, read('albedo').rgb.mul(drift.shade ?? 1), lie);
+    orm = mix(orm, read('orm'), lie);
+    over.tilt = read('normal').xyz.mul(2).sub(1);
+  }
+  // macro: broad light and dark, far bigger than the tile, so repetition cannot be picked out at a distance.
+  if (macro) {
+    const f = positionWorld.xz.div(23);
+    albedo = albedo.mul(float(1).add(mx_noise_float(vec3(f.x, 1.9, f.y)).add(mx_noise_float(vec3(f.x.mul(4.3), 7.7, f.y.mul(4.3))).mul(0.5)).mul(macro)));
+  }
+  // wet: rain-soaked ground. { puddles 0..1, size: metres, damp: roughness between the puddles }. runGame({ wet: {} }) mirrors in it.
+  let pool = null;
+  let rough = roughness == null ? orm.g : float(roughness);
+  if (wet) {
+    const f = positionWorld.xz.div(wet.size ?? 7);
+    const field = mx_noise_float(vec3(f.x, 5.1, f.y)).add(mx_noise_float(vec3(f.x.mul(2.7), 8.3, f.y.mul(2.7))).mul(0.5));
+    // water stands in the low, dark grains of the texture first
+    pool = smoothstep(-0.1, 0.35, field.add((wet.puddles ?? 0.4) - 0.5).add(float(1).sub(orm.r).mul(0.5)));
+    rough = mix(rough.mul(wet.damp ?? 0.42), 0.05, pool);
+    albedo = albedo.mul(mix(float(0.62), float(0.38), pool));
+  }
+  m.colorNode = albedo.mul(2).mul(tint);
+  m.roughnessNode = rough;
   m.metalness = 0;
   m.aoNode = orm.r;
   if (!flatShading) {
     const n = sample('normal').xyz.mul(2).sub(1);
-    m.normalNode = transformNormalToView(normalWorldGeometry.add(vec3(n.x, 0, n.y.negate()).mul(bump)).normalize());
+    let tilt = vec3(n.x, 0, n.y.negate());
+    if (triplanar) {
+      const a = side('normal', 0).xyz.mul(2).sub(1), b = side('normal', 1).xyz.mul(2).sub(1);
+      tilt = tilt.mul(w.y).add(vec3(0, a.y, a.x).mul(w.x)).add(vec3(b.x, b.y, 0).mul(w.z));
+    }
+    if (lie) tilt = mix(tilt, vec3(over.tilt.x, 0, over.tilt.y.negate()).mul(drift.bump ?? 0.7), lie);
+    if (pool) tilt = tilt.mul(mix(float(0.55), float(0.04), pool));
+    m.normalNode = transformNormalToView(normalWorldGeometry.add(tilt.mul(bump)).normalize());
   }
   return m;
 }

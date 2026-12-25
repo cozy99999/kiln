@@ -10,7 +10,8 @@ const [cmd, name, ...rest] = process.argv.slice(2);
 const usage = `kiln new <game>            copy games/template
 kiln test <game>           headless: invariants, determinism, goals, sim speed
 kiln shot <game> [query]   build, run in headless Chrome, save screenshots, report errors/fps
-                            (query e.g. quality=low or gpu=webgl to check the fallback)
+                            (query e.g. quality=low or gpu=webgl to check the fallback;
+                            only=tv,racing takes just those shots: 'off=wet&only=tv')
 kiln build <game>          single self-contained dist/<game>.html
 kiln check <game>          test + shot
 kiln export <game> <web|mac|android> [--debug-sign]   double-click Mac .app or Android .apk in dist/

@@ -3,6 +3,7 @@
 // Bob models carry no textures, so a model marks the parts a game may repaint with pure colours
 // (see games/tidewater/assets/src/_lib.pipe). Parse once, then build as many variants as you like.
 import * as THREE from 'three';
+import { unpack } from './unpack.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Forge } from './forge.js';
 import { hasMaterial } from './materials.js';
@@ -18,7 +19,7 @@ const DEFAULTS = { wall: '#f4e3c8', trim: '#c0533f', accent: '#e8c63d', lit: '#9
  * srgb: the file's colour factors were authored as screen (sRGB) values, as bob scripts are.
  */
 export async function parseModel(data, { srgb = false, skip = () => false, glowIf = (mat) => mat.transparent || /glass|glow/i.test(mat.name) } = {}) {
-  const buffer = data.buffer ? data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength) : data;
+  const buffer = await unpack(data);
   const gltf = await new GLTFLoader().parseAsync(buffer, '');
   const parts = [];
   gltf.scene.updateMatrixWorld(true);

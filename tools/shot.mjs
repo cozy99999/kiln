@@ -11,6 +11,9 @@ const CHROME = process.env.CHROME_BIN || '/Applications/Google Chrome.app/Conten
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export async function shot(name, { width, height, query = '' } = {}) {
+  // "only=tv,racing" shoots just those, for quick comparisons; it can sit beside other flags ("off=wet&only=tv")
+  const only = /(?:^|&)only=([^&]*)/.exec(query)?.[1].split(',');
+  query = query.replace(/(^|&)only=[^&]*/, '').replace(/^&/, '');
   const cfg = await config(name), { file, bytes } = await build(name);
   width ??= cfg.shotSize?.[0] ?? 1280;
   height ??= cfg.shotSize?.[1] ?? 720;
@@ -53,13 +56,14 @@ export async function shot(name, { width, height, query = '' } = {}) {
     await mkdir(out, { recursive: true });
     await js('__kiln.setSpeed(0)');
     let last = 0;
-    for (const s of cfg.shots) {
+    for (const s of only ? cfg.shots.filter((s) => only.includes(s.name)) : cfg.shots) {
       // the sim only runs forwards: a shot at an earlier tick starts the game again
       if ((s.ticks ?? 1) < last) { errors.push(...(await js('__kiln.errors'))); await load(); await js('__kiln.setSpeed(0)'); }
       last = s.ticks ?? 1;
       // "pos" + "look" give an exact viewpoint; otherwise "cam" picks one of the view's shots
       const camera = s.pos ? `__kiln.view(${JSON.stringify({ pos: s.pos, look: s.look, fov: s.fov, shift: s.shift })})` : `__kiln.shot(${s.cam ?? 0}, ${s.t ?? 0})`;
       await js(`__kiln.advance(Math.max(0, ${s.ticks ?? 1} - __kiln.sim.tick)); __kiln.setHour(${s.hour ?? 11}); ${camera}; __kiln.setSpeed(${s.speed ?? 1})`);
+      if (s.sim) await js(`Object.assign(__kiln.sim, ${JSON.stringify(s.sim)})`); // e.g. {"human": true} to photograph the player's HUD
       await js(`document.querySelectorAll('body > :not(canvas):not(script)').forEach((e) => { e.style.visibility = ${(s.hud ?? cfg.hud) === false} ? 'hidden' : ''; })`);
       await sleep(1800);
       const { data } = await send('Page.captureScreenshot', { format: 'png' });
@@ -71,8 +75,9 @@ export async function shot(name, { width, height, query = '' } = {}) {
       await js('__kiln.setSpeed(0)');
     }
     errors.push(...(await js('__kiln.errors')));
+    const budget = query.includes('budget') ? await js('__kiln.budget()') : undefined;
     ws.close();
-    return { ok: errors.length === 0, gpu, backend, quality, bytes, errors: errors.slice(0, 8), shots };
+    return { ok: errors.length === 0, gpu, backend, quality, bytes, errors: errors.slice(0, 8), shots, budget };
   } finally {
     const exited = new Promise((r) => chrome.once('exit', r));
     chrome.kill();

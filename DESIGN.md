@@ -52,7 +52,9 @@ The one architectural rule: `sim.js` is pure and seeded, `view.js` only reads it
 
 Engine, tools and both games were about 1,900 lines when first delivered, before the model scripts and export.
 
-**Why bob, not Blender or downloaded packs.** The first art, stacked primitives, was rejected. bob gives bevels and extrusions from short text scripts an agent can write, with no GUI. Its models have no UVs or textures, so the engine adds them: UVs are projected along each face's main axis, and marker colours map to texture sets.
+**Characters and creatures use Blender.** `games/ashfall` builds them with scripts over `tools/blender/kit.py` (textured atlas, skinned GLB) and loads them through `rig.js`; bob stays for hard props and buildings.
+
+**Why bob, not Blender or downloaded packs (buildings and props).** The first art, stacked primitives, was rejected. bob gives bevels and extrusions from short text scripts an agent can write, with no GUI. Its models have no UVs or textures, so the engine adds them: UVs are projected along each face's main axis, and marker colours map to texture sets.
 
 **Textures are an engine feature.** The sets a game lists are packed into three texture arrays (colour, normal, AO/roughness/metalness), so one material draws every surface and instancing stays cheap. Colour maps are re-centred so a palette colour remains the surface's average colour. It is young, so Forge stays as the fallback.
 
@@ -66,12 +68,15 @@ Engine, tools and both games were about 1,900 lines when first delivered, before
 | Agent skill | `.claude/skills/kiln-game` | done |
 | Stress demo: Tidewater, a self-building town | 3 seeds reach goals, screenshots reviewed, 60 fps on Apple M4 | done |
 | Cold test: a fresh agent builds a game from one sentence with only the skill | Stormlight Bay (`games/rescue`), check passes, about 7 minutes; its doc gaps were added to the skill | done |
-| Next, only when a game needs it | animated characters (GLB clips), navmesh, touch input, save/load, worker or WASM sim, level-of-detail | not started |
+| Characters: rigs and clips, IK, foot-planting gait, ragdolls, capes (`rig.js`, `ik.js`, `gait.js`, `ragdoll.js`, `cloth.js`) | `node tools/anim-test.mjs` passes; `games/ashfall` passes check | done |
+| Night city racing: hero car, wet reflections, neon, speed blur, culled city chunks (`hero.js`, `lens.js`, `neon.js`, `chunks.js`, `trails.js`) | `games/highcrest` passes check, 58-60 fps in a real window | done |
+| Swarm shooter and sword combat: feel and damage arcs, slow motion, held chase camera, meadow, backlit foliage (`feel.js`, `blast.js`, `camera.js`, `meadow.js`, `trees.js`) | `games/ashfall` and `games/reedwind` pass check and were played by script in a real window | done |
+| Next, only when a game needs it | navmesh, save/load, worker or WASM sim, level-of-detail | not started |
 
 ## 6. Known limits
-- Screenshots and frame rate were measured on one machine (Apple M4, Chrome).
+- Screenshots and frame rate were measured on one machine (Apple M4, Chrome). Headless fps overstates real-window speed; see "Speed" in the kiln-game skill. Ashfall holds 58-60 fps there at a resolution scale of about 0.8.
 - Likeness to a real place comes from reference photos: `engine/kit.js` matches a camera to one photo so layout is traced from it. This works for architecture, not for sculpture or carving, and the matched view flatters the result.
-- Forge suits buildings, props and vehicles. It is weak for organic characters; use imported models there.
+- Forge suits buildings, props and vehicles. It is weak for organic characters. `games/ashfall` troopers and insects are Blender-scripted skinned GLBs; they pass at game distance and are still weaker than a studio model up close. Faces and bare skin are untried.
 - `check` cannot judge fun. A person still has to play.
 - Only Tidewater uses bob models; Stormlight Bay and the template are still Forge shapes. In Tidewater, roads, rocks, the lighthouse, boats, clouds and birds are too.
 - Android has not been run on a device or emulator. Touch controls for player-driven games are not built.

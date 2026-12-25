@@ -4,7 +4,7 @@ const CHORDS = [[0, 4, 7, 11], [-3, 0, 4, 7], [-7, -3, 0, 4], [-5, -1, 2, 9]];
 const hz = (semi) => 220 * 2 ** (semi / 12);
 
 export class Audio {
-  constructor() { this.ctx = null; this.muted = false; this.night = 0; }
+  constructor() { this.ctx = null; this.muted = false; this.night = 0; this.score = true; }
   start() {
     if (this.ctx) return this.ctx.resume();
     const C = window.AudioContext || window.webkitAudioContext;
@@ -16,6 +16,7 @@ export class Audio {
     const wet = ctx.createGain(); wet.gain.value = 0.35; this.reverb.connect(wet).connect(this.master);
     let bar = 0;
     const play = () => {
+      if (this.score === false) return;
       const chord = CHORDS[bar % CHORDS.length];
       for (const n of chord) this.tone(hz(n - 12), 0, 7, 0.035, 'triangle', 1.8);
       for (let i = 0; i < 8; i++) {

@@ -211,5 +211,40 @@
     ],
     "source": "https://ambientcg.com/view?id=Rust009",
     "license": "CC0-1.0"
+  },
+  "cracked": {
+    "id": "Ground031",
+    "tile": 2,
+    "maps": [
+      "color",
+      "normal",
+      "rough",
+      "ao"
+    ],
+    "source": "https://ambientcg.com/view?id=Ground031",
+    "license": "CC0-1.0"
+  },
+  "leather": {
+    "id": "Leather026",
+    "tile": 2,
+    "maps": [
+      "color",
+      "normal",
+      "rough"
+    ],
+    "source": "https://ambientcg.com/view?id=Leather026",
+    "license": "CC0-1.0"
+  },
+  "paint": {
+    "id": "PaintedMetal004",
+    "tile": 2,
+    "maps": [
+      "color",
+      "normal",
+      "rough",
+      "metal"
+    ],
+    "source": "https://ambientcg.com/view?id=PaintedMetal004",
+    "license": "CC0-1.0"
   }
 }

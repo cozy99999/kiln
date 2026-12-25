@@ -5,7 +5,7 @@
 //   scene.add(new THREE.Mesh(t.wood, forgeMaterial()), new THREE.Mesh(t.leaves, leafMaterial(leaf.plane)));
 // Instance both with the same matrices; make 3 or 4 seeds so a street does not repeat.
 import * as THREE from 'three';
-import { normalLocal, texture, transformNormalToView } from 'three/tsl';
+import { attribute, cameraPosition, dot, max, normalLocal, positionWorld, pow, texture, transformNormalToView, uniform } from 'three/tsl';
 import atlases from 'kiln:leaves';
 import { Forge } from './forge.js';
 import { hasMaterial } from './materials.js';
@@ -70,10 +70,19 @@ export async function loadLeaves() {
   return out;
 }
 
-export function leafMaterial(map, { color = '#ffffff' } = {}) {
-  const m = new THREE.MeshStandardNodeMaterial({ map, color, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.8, vertexColors: true });
+// sky (engine.sky): leaves glow where the sun stands behind them (glow = how much). ambient tames a bright sky.
+export function leafMaterial(map, { color = '#ffffff', sky, glow = 1, ambient = 1, gloss = 1 } = {}) {
+  // gloss below 1 takes the white sky sheen off dark or red leaves
+  const m = new (gloss < 1 ? THREE.MeshPhysicalNodeMaterial : THREE.MeshStandardNodeMaterial)({ map, color, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.8, vertexColors: true });
+  if (gloss < 1) m.specularIntensity = gloss;
   m.normalNode = transformNormalToView(normalLocal).normalize(); // crown-shaped shading, both faces alike
   m.emissiveNode = texture(map).rgb.mul(0.05); // light coming through the leaves
+  if (sky) {
+    const ray = positionWorld.sub(cameraPosition).normalize();
+    const through = pow(max(dot(ray, sky.uniforms.sunDir), 0), 3).mul(0.32 * glow).add(0.03 * glow);
+    m.emissiveNode = texture(map).rgb.mul(uniform(m.color)).mul(sky.uniforms.sunColor).mul(through).mul(attribute('color', 'vec3').r.pow(1.5));
+  }
+  m.envMapIntensity = ambient;
   return m;
 }
 
@@ -84,12 +93,16 @@ function limb(F, from, to, r0, r1) {
   g.translate(0, len / 2, 0);
   g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(up, d.normalize()));
   g.translate(from.x, from.y, from.z);
-  F.add(g, '#8d8172', { mat: hasMaterial('bark') ? 'bark' : null, tile: 1.2 });
+  F.add(g, F.bark || '#8d8172', { mat: hasMaterial('bark') ? 'bark' : null, tile: 1.2 });
 }
 
-/** height in metres; spread = crown radius / height; cards = leaf cards (2 triangles each). */
-export function makeTree({ seed = 1, height = 8, spread = 0.32, trunk = 0.028, cards = 220 } = {}) {
+/** height in metres; spread = crown radius / height; cards = leaf cards (2 triangles each), card = their size. */
+// pads > 0 gathers the leaves in flat layers around the branch ends (open, irregular crown, as on a maple);
+// otherwise they fill one round crown.
+export function makeTree({ seed = 1, height = 8, spread = 0.32, trunk = 0.028, cards = 220, card = 1, pads = 0, bark } = {}) {
+  const tips = [];
   const R = rng(seed), F = new Forge();
+  F.bark = bark;
   const R0 = height * spread, H0 = height * 0.34, centre = new THREE.Vector3(0, height - H0, 0);
   const fork = new THREE.Vector3(R.range(-0.2, 0.2), height * 0.34, R.range(-0.2, 0.2));
   limb(F, new THREE.Vector3(), fork, height * trunk, height * trunk * 0.7);
@@ -100,6 +113,7 @@ export function makeTree({ seed = 1, height = 8, spread = 0.32, trunk = 0.028, c
     for (let j = 0; j < 2; j++) {
       const tip = mid.clone().add(new THREE.Vector3(R.range(-0.4, 0.4) * R0, R.range(0.1, 0.5) * H0, R.range(-0.4, 0.4) * R0));
       limb(F, mid, tip, height * trunk * 0.16, 0.015);
+      tips.push(tip);
     }
   }
   const pos = [], nor = [], uv = [], col = [], index = [];
@@ -107,8 +121,19 @@ export function makeTree({ seed = 1, height = 8, spread = 0.32, trunk = 0.028, c
   for (let i = 0; i < cards; i++) {
     const z = R.range(-1, 1), a = R() * Math.PI * 2, k = Math.sqrt(1 - z * z), depth = 0.45 + 0.6 * Math.sqrt(R());
     const c = new THREE.Vector3(Math.cos(a) * k * R0 * depth, z * H0 * depth, Math.sin(a) * k * R0 * depth).add(centre);
-    q.setFromEuler(e.set(R.range(-1.2, 1.2), R() * 6.283, R.range(-1.2, 1.2)));
-    const size = R0 * R.range(0.42, 0.62), shade = Math.min(1, 0.25 + depth * 0.5 + (z + 1) * 0.18), base = i * 4;
+    let shade;
+    let size;
+    if (pads) {
+      const tip = tips[i % tips.length], r = R0 * pads * Math.sqrt(R()), b = R() * Math.PI * 2, up = R.range(-1, 1);
+      c.set(tip.x + Math.cos(b) * r, tip.y + up * R0 * pads * 0.22, tip.z + Math.sin(b) * r);
+      // leaves lie nearly flat, turned every way
+      q.setFromEuler(e.set(-Math.PI / 2 + R.range(-0.7, 0.7), R() * 6.283, R.range(-0.7, 0.7), 'YXZ'));
+      size = R0 * card * R.range(0.26, 0.42); shade = Math.min(1, 0.62 + up * 0.3 + (c.y - centre.y) / H0 * 0.16);
+    } else {
+      q.setFromEuler(e.set(R.range(-1.2, 1.2), R() * 6.283, R.range(-1.2, 1.2), 'XYZ'));
+      size = R0 * card * R.range(0.42, 0.62); shade = Math.min(1, 0.25 + depth * 0.5 + (z + 1) * 0.18);
+    }
+    const base = i * 4;
     for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
       v.set(sx * size / 2, sy * size / 2, 0).applyQuaternion(q).add(c);
       pos.push(v.x, v.y, v.z);
