@@ -1,0 +1,135 @@
+{
+  "title": "Reedwind",
+  "hud": false,
+  "materials": [
+    "bark",
+    "rock",
+    "ground",
+    "sand",
+    "planks",
+    "fabric",
+    "grass"
+  ],
+  "leaves": [
+    "plane"
+  ],
+  "hdri": "qwantani_sunset_puresky",
+  "test": {
+    "seeds": [
+      1,
+      2,
+      3
+    ],
+    "ticks": 14400,
+    "checkEvery": 60,
+    "goals": [
+      {
+        "metric": "wins",
+        "min": 1
+      },
+      {
+        "metric": "deaths",
+        "max": 1
+      },
+      {
+        "metric": "kills",
+        "min": 8
+      },
+      {
+        "metric": "parries",
+        "min": 3
+      }
+    ]
+  },
+  "shots": [
+    {
+      "name": "head",
+      "ticks": 1,
+      "hour": 17,
+      "cam": 10,
+      "t": 0,
+      "speed": 0
+    },
+    {
+      "name": "start",
+      "ticks": 1,
+      "hour": 17,
+      "cam": 0,
+      "t": 1,
+      "speed": 0
+    },
+    {
+      "name": "hero",
+      "ticks": 1,
+      "hour": 17,
+      "cam": 3,
+      "t": 0,
+      "speed": 0
+    },
+    {
+      "name": "torii",
+      "ticks": 1,
+      "hour": 17,
+      "cam": 6,
+      "t": 0,
+      "speed": 0
+    },
+    {
+      "name": "camp",
+      "ticks": 1,
+      "hour": 17,
+      "cam": 7,
+      "t": 0,
+      "speed": 0
+    },
+    {
+      "name": "bandit",
+      "ticks": 1,
+      "hour": 17,
+      "cam": 4,
+      "t": 0,
+      "speed": 0
+    },
+    {
+      "name": "boss",
+      "ticks": 1,
+      "hour": 17,
+      "cam": 5,
+      "t": 0,
+      "speed": 0
+    },
+    {
+      "name": "fight",
+      "ticks": 600,
+      "hour": 17,
+      "cam": 1,
+      "t": 2,
+      "speed": 0.3
+    },
+    {
+      "name": "follow",
+      "ticks": 900,
+      "hour": 17,
+      "cam": 0,
+      "t": 2,
+      "speed": 0.3
+    },
+    {
+      "name": "title",
+      "ticks": 900,
+      "hour": 17,
+      "cam": 0,
+      "t": 2,
+      "speed": 0.3,
+      "hud": true
+    },
+    {
+      "name": "duel",
+      "ticks": 1900,
+      "hour": 17.6,
+      "cam": 1,
+      "t": 2,
+      "speed": 0.3
+    }
+  ]
+}

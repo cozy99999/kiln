@@ -1,0 +1,14 @@
+| file | title | author | licence | page |
+|---|---|---|---|---|
+| 01.jpg | 2025. Dicksonia antarctica. Osmunda regalis. Miscanthus sinensis Andersson. Alam | Lmbuga | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:2025._Dicksonia_antarctica._Osmunda_regalis._Miscanthus_sinensis_Andersson._Alameda_de_Santiago._Galiza.jpg |
+| 02.jpg | 2025. Dicksonia antarctica. Osmunda regalis. Miscanthus sinensis Andersson. Alam | Lmbuga | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:2025._Dicksonia_antarctica._Osmunda_regalis._Miscanthus_sinensis_Andersson._Alameda_de_Santiago._Galiza-2.jpg |
+| 03.jpg | Goodnestone House and Gardens, Chinese silver grass 'Miscanthus sinensis' 1 - ge | Michael Garlick | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Goodnestone_House_and_Gardens,_Chinese_silver_grass_%27Miscanthus_sinensis%27_1_-_geograph.org.uk_-_7426666.jpg |
+| 04.jpg | Goodnestone House and Garden, Chinese silver grass 'Miscanthus sinensis 2 - geog | Michael Garlick | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Goodnestone_House_and_Garden,_Chinese_silver_grass_%27Miscanthus_sinensis_2_-_geograph.org.uk_-_7427125.jpg |
+| 05.jpg | Goodnestone House and Garden, Chinese silver grass 'Miscanthus sinensis 3 - geog | Michael Garlick | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Goodnestone_House_and_Garden,_Chinese_silver_grass_%27Miscanthus_sinensis_3_-_geograph.org.uk_-_7427130.jpg |
+| 06.jpg | (Miscanthus sinensis - Nikko, Japan) - DPLA - d48224ed0428d5e0f7f6428dd17b65d0.j | Carlquist, Sherwin John, 1930-2021 | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:(Miscanthus_sinensis_-_Nikko,_Japan)_-_DPLA_-_d48224ed0428d5e0f7f6428dd17b65d0.jpg |
+| 07.jpg | Hakone sengokuhara susuki1.jpg | Jungle | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Hakone_sengokuhara_susuki1.jpg |
+| 08.jpg | 1884 the new guide to rose culture (Page 72) BHL43875960.jpg | Dingee &amp; Conard Co.; Henry G. Gilbert Nursery and Seed Trade Catalog Collect | Public domain | https://commons.wikimedia.org/wiki/File:1884_the_new_guide_to_rose_culture_(Page_72)_BHL43875960.jpg |
+| 09.jpg | Hakone sengokuhara susuki2.jpg | No machine-readable author provided. Jungle assumed (based on copyright claims). | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Hakone_sengokuhara_susuki2.jpg |
+| 10.jpg | Zebra grass.jpg | Severnjc at English Wikipedia | CC BY 2.5 | https://commons.wikimedia.org/wiki/File:Zebra_grass.jpg |
+| 11.jpg | 130803 Tonomine highland Kamikawa Hyogo pref Japan01bs3.jpg | 663highland | CC BY 2.5 | https://commons.wikimedia.org/wiki/File:130803_Tonomine_highland_Kamikawa_Hyogo_pref_Japan01bs3.jpg |
+| 12.jpg | 百草周辺 - panoramio.jpg | 珈琲牛乳 | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:%E7%99%BE%E8%8D%89%E5%91%A8%E8%BE%BA_-_panoramio.jpg |
