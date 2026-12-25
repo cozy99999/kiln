@@ -1,0 +1,55 @@
+# fire hydrant: Z up, pumper nozzle toward -y
+def _circ(r,a) = (r*cos(radians(a)), r*sin(radians(a)))
+# base flange with bolts and short neck
+_base = revolve([(0,0),(0.170,0),(0.172,0.040),(0.160,0.058),(0.132,0.064),(0.126,0.092),(0,0.092)],segs=64)
+_bb = [cyl(0.016,0.022,z0=0.056,at=(_circ(0.150,a)[0],_circ(0.150,a)[1],0),segs=6) for a in range(10,370,45)]
+# fluted, slightly tapered lower barrel
+def _fl(r,z) = [(r*(1-0.075*max(0,cos(radians(14*a)))**0.6)*cos(radians(a)), r*(1-0.075*max(0,cos(radians(14*a)))**0.6)*sin(radians(a)), z) for a in [i*2.5 for i in range(144)]]
+def _plain(r,z) = [(r*cos(radians(i*2.5)), r*sin(radians(i*2.5)), z) for i in range(144)]
+_low = loft([_plain(0.112,0.085),_plain(0.112,0.105),_fl(0.116,0.118),_fl(0.127,0.248),_plain(0.124,0.262),_plain(0.124,0.272)])
+_band = revolve([(0,0.262),(0.134,0.262),(0.142,0.272),(0.142,0.298),(0.132,0.310),(0.116,0.315),(0,0.315)],segs=64)
+_head = revolve([(0,0.31),(0.114,0.31),(0.114,0.350),(0.122,0.372),(0.134,0.400),(0.137,0.500),(0.132,0.535),(0.142,0.555),(0,0.555)],segs=64)
+# bolted top flange
+_top = revolve([(0,0.553),(0.160,0.553),(0.160,0.592),(0.173,0.596),(0.173,0.616),(0.160,0.624),(0,0.624)],segs=64)
+_tb = [cyl(0.0125,0.022,z0=0.620,at=(_circ(0.149,a)[0],_circ(0.149,a)[1],0),segs=6) for a in range(22,382,45)]
+_tn = [cyl(0.014,0.030,z0=0.526,at=(_circ(0.154,a)[0],_circ(0.154,a)[1],0),segs=6) for a in range(22,382,45)]
+# nozzles: built along +z from the barrel axis, then turned
+_pump = revolve([(0,0.07),(0.086,0.07),(0.086,0.140),(0.099,0.143),(0.099,0.166),(0.094,0.170),(0.080,0.170),(0.078,0.181),(0.050,0.186),(0,0.186)],segs=48)
+_pn = polygon(5,0.033,0.042,z0=0.183) | bevel(all,0.004,segs=1)
+_side = revolve([(0,0.07),(0.057,0.07),(0.057,0.142),(0.068,0.145),(0.068,0.166),(0.062,0.171),(0.052,0.171),(0.050,0.180),(0.028,0.184),(0,0.184)],segs=40)
+_sn = polygon(5,0.024,0.034,z0=0.180) | bevel(all,0.003,segs=1)
+def _front(p) = p | move(0,0,0.025) | rot(90,0,0) | move(0,0,0.437)
+def _lr(p,s) = p | move(0,0,0.025) | rot(0,90*s,0) | move(0,0,0.447)
+# knurls round the cap rims
+_kn = [box(0.012,0.010,0.022,at=(_circ(0.098,a)[0],_circ(0.098,a)[1],0.155),rot=(0,0,a)) for a in range(0,360,30)]
+_skn = [box(0.010,0.008,0.020,at=(_circ(0.067,a)[0],_circ(0.067,a)[1],0.156),rot=(0,0,a)) for a in range(0,360,36)]
+# raised lettering
+_avk = text3d("AVK",0.042,0.014) | rot(90,0,0) | move(0,-0.211,0.495)
+_dn = text3d("DN100",0.027,0.014) | rot(90,0,0) | move(0,-0.211,0.381)
+_ring = torus(0.064,0.0035,at=(0,-0.206,0.437),rot=(90,0,0))
+# lugs that hold the chains
+_lugs = [box(0.022,0.022,0.028,at=(s*0.092,-0.108,0.288)) | bevel(all,0.004,segs=1) for s in (-1,1)]
+# bonnet: ribbed dome, cap and pentagon nut
+_dome = revolve([(0,0.622),(0.148,0.622),(0.148,0.634),(0.136,0.642),(0.110,0.680),(0.080,0.722),(0.066,0.734),(0,0.734)],segs=64)
+_rib = extrude2d([(0.05,0.630),(0.156,0.630),(0.152,0.646),(0.119,0.692),(0.087,0.737),(0.05,0.741)],-0.006,0.006) | rot(90,0,0)
+_ribs = [_rib | rot(0,0,a) for a in range(0,360,45)]
+_cap = revolve([(0,0.729),(0.070,0.729),(0.070,0.741),(0.064,0.745),(0.060,0.786),(0.052,0.794),(0,0.796)],segs=48)
+_open = text3d("OPEN",0.022,0.012) | rot(90,0,0) | move(0,-0.066,0.765)
+_nut = polygon(5,0.033,0.052,z0=0.792) | bevel(all,0.004,segs=1)
+# chains: one stadium-shaped link at a time along a sagging curve
+def _bz(a,m,b,t) = vadd(vadd(vmul(a,(1-t)*(1-t)), vmul(m,2*t*(1-t))), vmul(b,t*t))
+def _dir(a,m,b,t) = vnorm(vsub(_bz(a,m,b,t+0.01), _bz(a,m,b,t-0.01)))
+def _perp(d,i) = vnorm(vcross(d,(0.3,0.9,0.31))) if i%2==0 else vnorm(vcross(d,vcross(d,(0.3,0.9,0.31))))
+def _pt(c,d,n,k) = vadd(c, vadd(vmul(d,0.0145*clamp(1.3*cos(radians(k)),-1,1)), vmul(n,0.0078*sin(radians(k)))))
+def _link(a,m,b,i,num) = tube([_pt(_bz(a,m,b,(i+0.5)/num), _dir(a,m,b,(i+0.5)/num), _perp(_dir(a,m,b,(i+0.5)/num),i), k) for k in range(0,390,30)], r=0.0030, segs=6)
+_c1 = [_link((0.030,-0.237,0.425),(0.075,-0.26,0.06),(0.092,-0.125,0.280),i,19) for i in range(19)]
+_c2 = [_link((0.230,-0.012,0.440),(0.235,-0.085,0.07),(0.100,-0.118,0.285),i,19) for i in range(19)]
+_c3 = [_link((-0.230,-0.012,0.440),(-0.235,-0.085,0.07),(-0.100,-0.118,0.285),i,19) for i in range(19)]
+
+yellow = join(_base, _bb+[_low,_band]+_lugs) | mat("paint:yellow", color=(1.0,0.93,0.14), roughness=0.38) | smooth(30)
+head = join(_head, [n | scale(0.9,0.9,1) for n in _tn]) | mat("paint:yellow", color=(1.0,0.93,0.14), roughness=0.38) | smooth(30)
+caps = join(_front(join(_pump,[_pn]+_kn)), [_lr(join(_side,[_sn]+_skn),s) for s in (-1,1)]+[_ring]) | mat("paint:yellow", color=(1.0,0.95,0.16), roughness=0.36) | smooth(30)
+letters = join(_avk, [_dn]) | mat("paint:letters", color=(0.92,0.83,0.11), roughness=0.4)
+bonnet = join(_dome, _ribs+[_cap,_open,_top]+_tb) | scale(0.86,0.86,1) | mat("paint:red", color=(0.88,0.17,0.11), roughness=0.4) | smooth(35)
+nut = _nut | mat("paint:yellow", color=(1.0,0.93,0.14), roughness=0.38)
+chains = join(_c1[0], [_c1[i] for i in range(1,19)]+_c2+_c3) | mat("chain", color=(0.76,0.76,0.73), roughness=0.45, metallic=0.6) | smooth(60)

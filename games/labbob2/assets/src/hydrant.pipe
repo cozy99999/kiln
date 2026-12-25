@@ -1,0 +1,103 @@
+# Yellow fire hydrant with dark red bonnet. Z up, front (pumper nozzle) toward -y.
+def yel(p) = p | mat(color=(0.99,0.76,0.02), roughness=0.34, name="gloss")
+def red(p) = p | mat(color=(0.55,0.09,0.06), roughness=0.38, name="red")
+def zinc(p) = p | mat(color=(0.56,0.57,0.56), roughness=0.45, metallic=0.75, name="chain")
+def chip(p) = p | mat(color=(0.46,0.25,0.07), roughness=0.85, name="chip")
+def hexz(x,y,z,r,h) = cyl(r, h, segs=6, z0=z) | move(x,y,0)
+def J(l) = join(l[0], [l[i] for i in range(1,len(l))])
+def ang(k,n,o=0) = radians(o + 360*k/n)
+H = 0.035
+def up(p) = p | move(0,0,H)
+
+# ---- base: two rounded steps, neck, bolts ----
+_b0 = revolve([(0,0),(0.180,0),(0.188,0.010),(0.188,0.030),(0.176,0.043),(0.152,0.046),(0.150,0.062),(0.140,0.072),(0.124,0.076),(0.122,0.094),(0.111,0.104),(0,0.104)], segs=56)
+base = yel(_b0 | smooth(35))
+_bolts = [join(hexz(0.165*cos(ang(k,6,30)), 0.165*sin(ang(k,6,30)), 0.042, 0.017, 0.022), [cyl(0.024,0.006,z0=0.042, at=(0.165*cos(ang(k,6,30)),0.165*sin(ang(k,6,30)),0))]) for k in range(6)]
+base_bolts = yel(J(_bolts))
+
+# ---- fluted lower barrel ----
+def flute(a) = 1 - 0.075*max(0, cos(8*a))**0.7
+def scal(z,r) = [(r*flute(radians(i*3.75))*cos(radians(i*3.75)), r*flute(radians(i*3.75))*sin(radians(i*3.75)), z) for i in range(96)]
+def round_(z,r) = [(r*cos(radians(i*3.75)), r*sin(radians(i*3.75)), z) for i in range(96)]
+barrel = yel(loft([round_(0.095,0.107), round_(0.112,0.105), scal(0.140,0.108), scal(0.245,0.112), scal(0.332,0.118), round_(0.356,0.115), round_(0.386,0.115)]) | smooth(40))
+beads = yel(up(join(torus(0.115,0.012,segs=64) | move(0,0,0.338), [torus(0.117,0.013,segs=64) | move(0,0,0.372), cyl(0.114,0.05,z0=0.33,segs=64)])))
+_head = revolve([(0,0.375),(0.113,0.375),(0.115,0.420),(0.124,0.445),(0.128,0.500),(0.126,0.560),(0.118,0.590),(0.122,0.610),(0,0.610)], segs=64)
+head = yel(up(_head) | smooth(35))
+
+# ---- front pumper nozzle ----
+zn = 0.485
+def ycyl(r,y0,y1,z=0.485,s=56) = cyl(r, y0-y1, axis=y, segs=s) | move(0,(y0+y1)/2,z)
+def yring(R,r,y,z=0.485) = torus(R,r,segs=56) | rot(90,0,0) | move(0,y,z)
+nozzle_f = yel(up(join(ycyl(0.090,-0.09,-0.186), [ycyl(0.105,-0.162,-0.184), yring(0.099,0.007,-0.172)])))
+capf = yel(up(join(ycyl(0.098,-0.182,-0.232) | fillet(all,0.010,segs=3), [yring(0.083,0.007,-0.232), yring(0.047,0.005,-0.232), ycyl(0.042,-0.228,-0.242)])))
+nut_f = yel(up(ycyl(0.038,-0.238,-0.276,s=5) | bevel(all,0.005)))
+# raised lettering on the cap face, drawn as strokes (x right, z up)
+def stroke(pts,ox,oz,h) = tube([(ox+p[0]*h, -0.2335, H+oz+p[1]*h) for p in pts], r=0.0038, segs=6)
+_A = [(0,0),(0.35,1),(0.7,0)]
+_Ab = [(0.14,0.38),(0.56,0.38)]
+_V = [(0,1),(0.35,0),(0.7,1)]
+_K1 = [(0,0),(0,1)]
+_K2 = [(0.62,1),(0.02,0.45),(0.64,0)]
+_one = [(0.12,0.75),(0.38,1),(0.38,0)]
+_six = [(0.58,0.92),(0.36,1),(0.12,0.82),(0,0.45),(0.05,0.12),(0.3,0),(0.55,0.1),(0.6,0.32),(0.45,0.52),(0.22,0.54),(0.02,0.38)]
+_nine = [(0.58,0.62),(0.38,0.46),(0.15,0.48),(0,0.68),(0.05,0.9),(0.3,1),(0.55,0.88),(0.6,0.55),(0.48,0.18),(0.24,0),(0.02,0.08)]
+hh = 0.028
+_let = [stroke(_A,-0.068,0.505,hh), stroke(_Ab,-0.068,0.505,hh), stroke(_V,-0.047,0.520,hh), stroke(_K1,-0.026,0.531,hh), stroke(_K2,-0.026,0.531,hh),
+  stroke(_one,-0.004,0.424,hh), stroke(_six,0.009,0.427,hh), stroke(_one,0.028,0.434,hh), stroke(_nine,0.045,0.445,hh)]
+letters = yel(J(_let))
+
+# ---- side hose nozzles ----
+def xcyl(r,x0,x1,s=48,z=0.485) = cyl(r, x1-x0, axis=x, segs=s) | move((x0+x1)/2,0,z)
+def xring(R,r,px) = torus(R,r,segs=48) | rot(0,90,0) | move(px,0,0.485)
+_ns = join(xcyl(0.062,0.10,0.178), [xcyl(0.076,0.152,0.168), xcyl(0.073,0.172,0.210) | fillet(all,0.007,segs=3), xring(0.058,0.005,0.210), xcyl(0.026,0.20,0.220)])
+nozzle_s = yel(up(_ns | mirror(x)))
+_nn = xcyl(0.036,0.215,0.256,s=5) | bevel(all,0.005)
+nut_s = yel(up(_nn | mirror(x)))
+
+# ---- small bolts under the top flange, lugs for the chains ----
+_ub = [hexz(0.132*cos(ang(k,8,22.5)), 0.132*sin(ang(k,8,22.5)), 0.588, 0.011, 0.022) for k in range(8)]
+ubolts = yel(up(J(_ub)))
+lugs = yel(up(join(box(0.026,0.035,0.030,at=(0.080,-0.100,0.318)), [box(0.026,0.035,0.030,at=(-0.080,-0.100,0.318)), box(0.03,0.028,0.030,at=(0,-0.126,0.262))])))
+
+# ---- top flange: one thin red disc with hex bolts on top ----
+flange_lo = yel(up(cyl(0.142,0.014,z0=0.606,segs=64) | fillet(all,0.004,segs=2)))
+flange = red(up(cyl(0.166,0.032,z0=0.618,segs=72) | fillet(all,0.009,segs=3)))
+_tb = [join(hexz(0.142*cos(ang(k,6,0)), 0.142*sin(ang(k,6,0)), 0.648, 0.017, 0.022), [cyl(0.022,0.006,z0=0.649,segs=20,at=(0.142*cos(ang(k,6,0)),0.142*sin(ang(k,6,0)),0))]) for k in range(6)]
+tbolts = red(up(J(_tb)))
+
+# ---- bonnet: steep conical dome, eight broad soft pointed flutes ----
+def fl(a,k) = 1 + k*(max(0, cos(8*(a - radians(22.5))))**0.6 - 0.5)
+def dsec(z,r,k) = [(r*fl(radians(i*2.5),k)*cos(radians(i*2.5)), r*fl(radians(i*2.5),k)*sin(radians(i*2.5)), z) for i in range(144)]
+_dome = loft([dsec(0.646,0.124,0), dsec(0.660,0.122,0.02), dsec(0.672,0.114,0.07), dsec(0.705,0.104,0.09), dsec(0.738,0.089,0.08), dsec(0.764,0.074,0.05), dsec(0.783,0.062,0.02), dsec(0.792,0.050,0)])
+dome = red(up(_dome) | smooth(40))
+_prof = [(0.126,0.652),(0.124,0.674),(0.114,0.706),(0.098,0.739),(0.080,0.766),(0.061,0.785)]
+def rib(a) = tube([(p[0]*cos(radians(a)), p[0]*sin(radians(a)), p[1]) for p in _prof], r=0.0095, segs=10)
+ribs = red(up(join(torus(0.124,0.008,segs=64) | move(0,0,0.656), [rib(22.5+45*k) for k in range(8)])))
+# tall operating cap, "OPEN" on its side, yellow nut
+opcap = red(up(join(cyl(0.056,0.070,z0=0.785,segs=48) | fillet(top_rim,0.008,segs=3), [cyl(0.063,0.012,z0=0.785,segs=48)])))
+def rim(pts,a0,h=0.028) = tube([(0.0568*sin(radians(a0 + p[0]*h*1010)), -0.0568*cos(radians(a0 + p[0]*h*1010)), H+0.807+p[1]*h) for p in pts], r=0.0028, segs=6)
+_O = [(0.3,0),(0.05,0.2),(0.05,0.8),(0.3,1),(0.55,0.8),(0.55,0.2),(0.3,0)]
+_P = [(0,0),(0,1),(0.45,1),(0.58,0.82),(0.45,0.55),(0,0.52)]
+_E = [(0.55,1),(0,1),(0,0),(0.55,0)]
+_Eb = [(0,0.52),(0.4,0.52)]
+_N = [(0,0),(0,1),(0.55,0),(0.55,1)]
+_op = [rim(_O,-44), rim(_P,-20), rim(_E,4), rim(_Eb,4), rim(_N,27)]
+opening = red(J(_op))
+nut_t = yel(up(join(cyl(0.028,0.028,z0=0.852,segs=5) | bevel(all,0.004), [cyl(0.037,0.007,z0=0.853,segs=32)])))
+
+# ---- chains: oval links sagging from each nozzle nut to a lug ----
+def lerp(a,b,t) = a + (b-a)*t
+def bez(p,q,r,t) = [lerp(lerp(p[i],q[i],t), lerp(q[i],r[i],t), t) for i in range(3)]
+def dirv(a,b) = [b[0]-a[0], b[1]-a[1], b[2]-a[2]]
+def link(p,d,k) = torus(0.0105,0.0031,segs=12) | scale(1.6,0.95,1) | rot(90*(k%2)+25,0,0) | rot(0,-degrees(atan2(d[2], sqrt(d[0]**2+d[1]**2))),0) | rot(0,0,degrees(atan2(d[1],d[0]))) | move(p[0],p[1],p[2])
+def chain(p,q,r,n) = join(link(bez(p,q,r,0), dirv(p,bez(p,q,r,0.02)), 0), [link(bez(p,q,r,i/n), dirv(bez(p,q,r,i/n-0.02), bez(p,q,r,i/n+0.02)), i) for i in range(1,n+1)])
+_c1 = chain((0.234,-0.030,0.446), (0.225,-0.175,0.235), (0.082,-0.114,0.318), 15)
+_c2 = chain((-0.234,-0.030,0.446), (-0.225,-0.175,0.235), (-0.082,-0.114,0.318), 15)
+_c3 = chain((0.012,-0.262,0.446), (0.050,-0.295,0.250), (0.000,-0.142,0.268), 12)
+chains = zinc(up(join(_c1, [_c2, _c3, torus(0.039,0.0028,segs=28) | rot(0,90,0) | move(0.232,0,0.485), torus(0.039,0.0028,segs=28) | rot(0,90,0) | move(-0.232,0,0.485), torus(0.041,0.0028,segs=28) | rot(90,0,0) | move(0,-0.252,0.485)])))
+
+# ---- paint chips: blotches clipped to a thin skin over the parts ----
+_hd = up(_head)
+_skin = join(_b0 | offset(0.0012) | cut(_b0), [_hd | offset(0.0012) | cut(_hd)])
+def blot(k) = icosphere(0.0025 + 0.0055*rand(k,seed=3)**2, 1) | scale(0.8,0.8,0.5) | move(((0.186 if k < 9 else 0.127))*cos(ang(rand(k,seed=1),1)), ((0.186 if k < 9 else 0.127))*sin(ang(rand(k,seed=1),1)), (0.012+0.025*rand(k,seed=2)) if k < 9 else (0.44+0.18*rand(k,seed=2)))
+chips = chip(join(blot(0), [blot(k) for k in range(1,22)]) | intersect(_skin))

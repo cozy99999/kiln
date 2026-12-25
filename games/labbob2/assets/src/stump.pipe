@@ -1,0 +1,92 @@
+# Old tree stump with buttress roots, sawn flat. Z up, front toward -y.
+def bk(p) = p | mat("concrete", color=(0.47,0.45,0.41))
+def J(l) = join(l[0], [l[i] for i in range(1,len(l))])
+PI = pi
+TOP = 0.55
+# root table: azimuth (deg), reach (m), thickness, wiggle seed
+roots = [(8,1.50,1.00,1), (52,1.28,0.82,2), (93,1.55,1.05,3), (137,1.20,0.75,4), (176,1.46,0.95,5), (216,1.34,0.90,6), (258,1.58,1.10,7), (300,1.18,0.80,8), (333,1.45,0.92,9), (30,0.98,0.72,10), (115,1.05,0.76,11), (279,0.95,0.70,12)]
+def adiff(a,b) = atan2(sin(a-b), cos(a-b))
+def lobes(a) = sum([exp(-(adiff(a, radians(q[0]))/0.15)**2)*q[2] for q in roots])
+
+# ---- trunk: flared, lobed where the roots start, furrowed bark ----
+def furrow(a,z,n,s) = abs(sin(n*a + 1.7*sin(5*a + 6*z + s) + 2.0*z))**0.55 - 0.62
+def base_r(z) = 0.545 + 0.20*clamp(1 - z/0.34, 0, 1)**2
+def lob_amp(z) = 0.065 + 0.17*clamp(1 - z/0.56, 0, 1)**1.4
+def trunk_r(a,z) = (base_r(z) + lob_amp(z)*lobes(a)) * (1 + 0.045*sin(3*a+1.1) + 0.028*sin(5*a+0.3) + 0.012*sin(9*a+2)) + 0.040*furrow(a,z,19,0) + 0.012*furrow(a,z,43,2)
+NA = 300
+def tsec(z, s=1) = [(trunk_r(2*PI*i/NA, z)*s*cos(2*PI*i/NA), trunk_r(2*PI*i/NA, z)*s*sin(2*PI*i/NA), z) for i in range(NA)]
+_trunk = loft([tsec(z) for z in (-0.04, 0.03, 0.09, 0.15, 0.21, 0.27, 0.33, 0.39, 0.45, 0.50, 0.535)] + [tsec(TOP, 0.985)])
+trunk = bk(_trunk | smooth(40))
+
+# ---- roots: furrowed cross sections lofted along snaking paths ----
+def rsec(P, i, w, h, seed) = [ (
+    P[i][0] - _sy(P,i)*cos(2*PI*j/28)*w*_bump(i,j,seed),
+    P[i][1] + _sx(P,i)*cos(2*PI*j/28)*w*_bump(i,j,seed),
+    P[i][2] + sin(2*PI*j/28)*h*_bump(i,j,seed)) for j in range(28)]
+def _bump(i,j,seed) = 1 + 0.24*(abs(sin(4*2*PI*j/28 + 0.12*i + seed))**0.5 - 0.6) + 0.035*sin(9*2*PI*j/28 - 0.25*i + 2*seed) + 0.05*sin(0.6*i + seed)
+def _dx(P,i) = P[min(i+1,len(P)-1)][0] - P[max(i-1,0)][0]
+def _dy(P,i) = P[min(i+1,len(P)-1)][1] - P[max(i-1,0)][1]
+def _sx(P,i) = _dx(P,i)/sqrt(_dx(P,i)**2 + _dy(P,i)**2)
+def _sy(P,i) = _dy(P,i)/sqrt(_dx(P,i)**2 + _dy(P,i)**2)
+def polar(rr,a,z) = (rr*cos(a), rr*sin(a), z)
+def wig(s,k) = (rand(k, seed=s) - 0.5)
+def reach(q,f) = 0.58 + f*(q[1] - 0.58)
+def rpath(q) = spline([polar(0.32, radians(q[0]), 0.27), polar(0.58, radians(q[0]) + 0.02*wig(q[3],1), 0.21),
+  polar(reach(q,0.27), radians(q[0]) + 0.07*wig(q[3],2), 0.11), polar(reach(q,0.52), radians(q[0]) + 0.11*wig(q[3],3), 0.055),
+  polar(reach(q,0.78), radians(q[0]) + 0.13*wig(q[3],4), 0.022), polar(reach(q,1.04), radians(q[0]) + 0.17*wig(q[3],5), -0.11)], 6)
+def taper(t) = 0.050 + 0.170*(1-t)**1.25
+def root(P, k, tall, seed) = loft([rsec(P, i, taper(i/(len(P)-1))*k*0.95, taper(i/(len(P)-1))*k*(0.88 + tall*clamp(1 - 2.6*i/(len(P)-1), 0, 1)), seed) for i in range(len(P))])
+_main = [root(rpath(q), q[2], 0.25, q[3]) for q in roots]
+# side forks leaving some main roots
+def fork(q, side, at) = spline([rpath(q)[at], (rpath(q)[at][0]*1.16 + side*0.10*cos(radians(q[0])+PI/2), rpath(q)[at][1]*1.16 + side*0.10*sin(radians(q[0])+PI/2), 0.045),
+  (rpath(q)[at][0]*1.34 + side*0.22*cos(radians(q[0])+PI/2), rpath(q)[at][1]*1.34 + side*0.22*sin(radians(q[0])+PI/2), 0.018),
+  (rpath(q)[at][0]*1.55 + side*0.34*cos(radians(q[0])+PI/2), rpath(q)[at][1]*1.55 + side*0.34*sin(radians(q[0])+PI/2), -0.03)], 6)
+def twig(q, side, at, k) = root(fork(q,side,at), k, 0.0, q[3]+11)
+_forks = [twig(roots[0],1,13,0.55), twig(roots[2],-1,11,0.62), twig(roots[4],1,14,0.5), twig(roots[6],1,10,0.66), twig(roots[6],-1,16,0.45), twig(roots[8],-1,12,0.55), twig(roots[1],-1,14,0.45), twig(roots[3],1,11,0.5), twig(roots[5],1,15,0.45), twig(roots[7],-1,13,0.5), twig(roots[2],1,18,0.36), twig(roots[0],-1,19,0.34)]
+rootwood = bk(J(_main + _forks) | smooth(48))
+
+# ---- sawn face ----
+CX = 0.07
+CY = 0.05
+def face_pt(a, s, round_) = (trunk_r(a, TOP)*s*cos(a)*(1-round_) + (CX + 0.53*s*cos(a)*(1+0.04*sin(3*a)))*round_,
+                            trunk_r(a, TOP)*s*sin(a)*(1-round_) + (CY + 0.52*s*sin(a)*(1+0.03*sin(5*a+1)))*round_)
+def outline(s, round_, n=120) = [face_pt(2*PI*i/n, s, round_) for i in range(n)]
+def disc(s, round_, z0, z1) = extrude2d(outline(s,round_), z0=z0, z1=z1)
+sap = disc(0.930, 0.0, 0.535, 0.5535) | mat(color=(0.69,0.66,0.60), roughness=0.9, name="sapwood")
+heart = disc(0.66, 0.75, 0.540, 0.5542) | mat(color=(0.64,0.59,0.52), roughness=0.9, name="heartwood")
+core = disc(0.34, 0.90, 0.540, 0.5548) | mat(color=(0.58,0.52,0.45), roughness=0.9, name="corewood")
+def ring(s, rr, w, seed) = tube([(face_pt(2*PI*i/90, s*(1+0.018*sin(3*2*PI*i/90+seed)+0.01*sin(7*2*PI*i/90+2*seed)), rr)[0],
+                                   face_pt(2*PI*i/90, s*(1+0.018*sin(3*2*PI*i/90+seed)+0.01*sin(7*2*PI*i/90+2*seed)), rr)[1], 0.5535) for i in range(91)], r=w*0.65, segs=5)
+_rings = [ring(0.07 + 0.052*k + 0.018*rand(k,seed=5), clamp(1.05 - k/15, 0, 1), 0.0017 + 0.0022*rand(k,seed=8), k) for k in range(16)]
+rings = J(_rings) | mat(color=(0.51,0.46,0.39), roughness=0.95, name="rings")
+# radial checks: thin jagged wedges opening from the pith or from the rim
+def crack(a, r0, r1, w0, s) = crk(a, r0, r1, w0*0.6, s)
+def crk(a, r0, r1, w, s) = extrude2d(
+  [(CX + lerp(r0,r1,i/6)*cos(a + 0.09*wig(s,i)) - sin(a)*w*sin(PI*(i+0.35)/6.7), CY + lerp(r0,r1,i/6)*sin(a + 0.09*wig(s,i)) + cos(a)*w*sin(PI*(i+0.35)/6.7)) for i in range(7)] +
+  [(CX + lerp(r0,r1,i/6)*cos(a + 0.09*wig(s,i)) + sin(a)*w*sin(PI*(i+0.35)/6.7), CY + lerp(r0,r1,i/6)*sin(a + 0.09*wig(s,i)) - cos(a)*w*sin(PI*(i+0.35)/6.7)) for i in range(6,-1,-1)], z0=0.549, z1=0.5562)
+def lerp(a,b,t) = a + (b-a)*t
+cracks = J([crack(0.4,0.01,0.43,0.011,21), crack(2.3,0.02,0.36,0.007,22), crack(3.9,0.0,0.47,0.014,23), crack(5.3,0.05,0.30,0.005,24),
+  crack(1.3,0.25,0.46,0.006,25), crack(4.6,0.28,0.45,0.005,26), crack(3.0,0.30,0.50,0.006,27)]) | mat(color=(0.27,0.23,0.19), roughness=1, name="crack")
+
+# ---- moss on the shaded back-left side and root tops ----
+def tuft(p, r, k) = icosphere(r, 1) | scale(1.0+0.6*rand(k,seed=31), 1.0+0.6*rand(k,seed=32), 0.38) | rot(0,0,360*rand(k,seed=33)) | move(p[0],p[1],p[2])
+def mtrunk(k) = (2.0 + 2.2*rand(k,seed=41), 0.04 + 0.43*rand(k,seed=42)**1.5)
+def mpos(k) = (trunk_r(mtrunk(k)[0], mtrunk(k)[1])*cos(mtrunk(k)[0]), trunk_r(mtrunk(k)[0], mtrunk(k)[1])*sin(mtrunk(k)[0]), mtrunk(k)[1])
+def onroot(q,i,k) = (rpath(q)[i][0] + 0.04*wig(51,k), rpath(q)[i][1] + 0.04*wig(52,k), rpath(q)[i][2] + taper(i/30)*q[2]*0.92)
+moss = J([tuft(mpos(k), 0.012 + 0.022*rand(k,seed=43), k) for k in range(130)] +
+  [tuft(onroot(roots[2+m%4], 5 + (m*7)%13, m), 0.012+0.018*rand(m,seed=44), m) for m in range(60)]) | mat(color=(0.22,0.30,0.09), roughness=1, name="moss")
+
+# ---- litter: wood chips and dead leaves around the base ----
+def spot(k,s) = polar(0.45 + 1.20*rand(k,seed=s)**1.5, 2*PI*rand(k,seed=s+1), 0.008 + 0.014*rand(k,seed=s+2))
+def chipbit(k) = box(0.02+0.06*rand(k,seed=61), 0.012+0.025*rand(k,seed=62), 0.006+0.008*rand(k,seed=63)) | rot(14*wig(64,k), 14*wig(65,k), 360*rand(k,seed=66)) | move(spot(k,67)[0], spot(k,67)[1], spot(k,67)[2])
+chips = J([chipbit(k) for k in range(60)]) | mat(color=(0.52,0.44,0.32), roughness=0.95, name="chips")
+def lsize(k) = 0.30 + 0.40*rand(k,seed=75)
+def leafbit(k) = extrude2d([(-0.05,0),(-0.026,0.014),(-0.008,0.030),(0.020,0.019),(0.062,0),(0.022,-0.012),(0.006,-0.029),(-0.028,-0.017)], 0.002) | scale(lsize(k),lsize(k)*(0.6+0.5*rand(k,seed=76)),1) | rot(26*wig(71,k), 26*wig(72,k), 360*rand(k,seed=73)) | move(spot(k,74)[0], spot(k,74)[1], spot(k,74)[2])
+leaves = J([leafbit(k) for k in range(690)]) | mat(color=(0.30,0.23,0.14), roughness=0.95, name="leaf_dead")
+leaves2 = J([leafbit(k) for k in range(700,1190)]) | mat(color=(0.43,0.35,0.23), roughness=0.95, name="leaf_tan")
+leaves3 = J([leafbit(k) for k in range(1200,1690)]) | mat(color=(0.22,0.18,0.12), roughness=0.95, name="leaf_dark")
+def twigbit(k) = tube([(spot(k,81)[0], spot(k,81)[1], 0.008), (spot(k,81)[0]+0.11*wig(82,k), spot(k,81)[1]+0.11*wig(83,k), 0.012), (spot(k,81)[0]+0.20*wig(82,k)+0.05*wig(84,k), spot(k,81)[1]+0.20*wig(83,k)+0.05*wig(85,k), 0.006)], r=0.004, segs=4)
+twigs = J([twigbit(k) for k in range(110)]) | mat(color=(0.27,0.21,0.14), roughness=1, name="twigs")
+# trodden soil under the litter, ragged outline
+def _soilr(i) = 1.62 + 0.16*sin(3*2*PI*i/60 + 1) + 0.09*sin(7*2*PI*i/60) + 0.12*(rand(i,seed=91)-0.5)
+soil = extrude2d([(_soilr(i)*cos(2*PI*i/60), _soilr(i)*sin(2*PI*i/60)) for i in range(60)], 0.006) | move(0,0,0.001) | mat(color=(0.30,0.25,0.19), roughness=1, name="ground")

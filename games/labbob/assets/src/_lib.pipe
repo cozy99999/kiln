@@ -1,0 +1,7 @@
+# vector helpers shared by the three assets
+def vadd(a,b) = (a[0]+b[0], a[1]+b[1], a[2]+b[2])
+def vsub(a,b) = (a[0]-b[0], a[1]-b[1], a[2]-b[2])
+def vmul(a,s) = (a[0]*s, a[1]*s, a[2]*s)
+def vlen(a) = sqrt(a[0]*a[0]+a[1]*a[1]+a[2]*a[2])
+def vnorm(a) = vmul(a, 1/max(vlen(a),0.000001))
+def vcross(a,b) = (a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0])

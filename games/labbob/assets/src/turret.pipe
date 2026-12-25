@@ -1,0 +1,80 @@
+# T-34-85 turret on a low ring stand. Z up, gun toward -y.
+
+_ctl = [(0.0,-1.16),(0.40,-1.14),(0.72,-0.86),(0.95,-0.32),(1.05,0.28),(0.97,0.88),(0.74,1.34),(0.36,1.54),(0.0,1.57),(-0.36,1.54),(-0.74,1.34),(-0.97,0.88),(-1.05,0.28),(-0.95,-0.32),(-0.72,-0.86),(-0.40,-1.14)]
+_ring = spline(_ctl, n=4, closed=true)
+z0 = 0.22
+def zpt(p,h) = z0 + h + max(0,p[1]-0.62)*0.50*max(0,1-h/0.50) - max(0,-p[1])*0.07*clamp((h-0.45)/0.45,0,1)
+def sec(h,sx,yf,yr,g=0) = [(p[0]*(sx+g), p[1]*((yf if p[1]<0 else yr)+g), zpt(p,h)) for p in _ring]
+_secs = [(0.0,0.89,0.91,0.90),(0.05,0.94,0.96,0.95),(0.18,1.0,1.0,1.0),(0.34,1.0,1.0,1.0),(0.52,0.965,0.97,0.995),(0.72,0.915,0.93,0.97),(0.84,0.875,0.89,0.945),(0.90,0.83,0.845,0.90),(0.925,0.78,0.80,0.85),(0.935,0.45,0.48,0.50)]
+_hull = loft([sec(s[0],s[1],s[2],s[3]) for s in _secs])
+
+# seam and weld line of the two casting halves
+def _loop(h,sx,yf,yr,g) = sec(h,sx,yf,yr,g) + [sec(h,sx,yf,yr,g)[0]]
+_seam = tube(_loop(0.30,1.0,1.0,1.0,0.004), r=0.012, segs=6)
+_weld = tube(_loop(0.05,0.94,0.96,0.95,0.004), r=0.016, segs=6)
+
+# mantlet: rounded drum shield, then the tapered collar round the barrel
+def _rr(y,w,h,zc=0.67) = [(w*clamp(1.12*cos(radians(a)),-1,1), y, zc + h*clamp(1.06*sin(radians(a)),-1,1)) for a in range(0,360,15)]
+_mant = loft([_rr(-0.90,0.50,0.36,0.69), _rr(-1.08,0.50,0.37,0.69), _rr(-1.24,0.44,0.34,0.69), _rr(-1.36,0.33,0.27,0.69), _rr(-1.43,0.22,0.20,0.69)])
+_drum = cyl(0.30,0.60,axis=x,at=(0,-1.27,0.69),segs=36) | bevel(all,0.05,segs=3)
+_lug = sphere(0.035, at=[(x,-1.30,0.67+z) for x in (-0.36,0.36) for z in (-0.12,0.12)])
+_collar = revolve([(0,0),(0.235,0),(0.23,0.12),(0.15,0.36),(0.128,0.52),(0,0.52)],segs=36) | rot(86,0,0) | move(0,-1.38,0.69)
+# barrel: thick first third, then thinner, muzzle ring and a real bore
+L = 3.02
+_barrel = revolve([(0,0),(0.108,0),(0.102,1.02),(0.090,1.07),(0.078,1.11),(0.062,2.93),(0.078,2.95),(0.078,L),(0.0425,L),(0.0425,L-0.35),(0,L-0.35)],segs=36) | rot(86,0,0) | move(0,-1.72,0.714)
+_bore = cyl(0.042,0.01,at=(0,0,L-0.34),segs=24) | rot(86,0,0) | move(0,-1.72,0.714)
+
+# commander's cupola (left rear = +x), vision slits, split hatch
+cx = 0.43
+cy = 0.48
+_cup = revolve([(0,1.02),(0.40,1.02),(0.375,1.12),(0.34,1.15),(0.34,1.36),(0.32,1.385),(0,1.385)],segs=48) | move(cx,cy,0)
+_slit = [(cx+0.338*cos(radians(a)), cy+0.338*sin(radians(a)), 1.27) for a in range(10,370,45)]
+_cup = _cup | cut(join(box(0.02,0.02,0.02,at=(0,0,-3)), [box(0.05,0.17,0.045,at=_slit[i],rot=(0,0,10+45*i)) for i in range(8)]))
+_slits = [box(0.03,0.17,0.055,at=(cx+0.335*cos(radians(10+45*i)), cy+0.335*sin(radians(10+45*i)), 1.27),rot=(0,0,10+45*i)) for i in range(8)]
+_hatch = cyl(0.27,0.05,z0=1.385,at=(cx,cy,0),segs=40) | bevel(top_rim,0.02) | cut(box(0.014,0.6,0.08,at=(cx,cy,1.44)))
+_hh = [box(0.11,0.05,0.04,at=(cx+dx,cy+0.265,1.425)) for dx in (-0.12,0.12)]
+_grip = tube([(cx-0.14,cy-0.08,1.43),(cx-0.14,cy-0.08,1.48),(cx-0.14,cy+0.08,1.48),(cx-0.14,cy+0.08,1.43)],r=0.012,segs=8)
+# loader hatch right of the cupola
+_lh = cyl(0.265,0.07,z0=1.07,at=(-0.40,0.34,0),segs=40) | bevel(top_rim,0.025,segs=2)
+_lhh = [box(0.10,0.07,0.045,at=(-0.40+dx,0.60,1.14)) for dx in (-0.11,0.11)]
+_lhg = tube([(-0.47,0.18,1.13),(-0.47,0.18,1.19),(-0.33,0.18,1.19),(-0.33,0.18,1.13)],r=0.012,segs=8)
+# two dome ventilators and periscope boxes
+_vent = [revolve([(0,0),(0.155,0),(0.155,0.035),(0.135,0.075),(0.09,0.11),(0.035,0.128),(0,0.13)],segs=32) | scale(1.15,1.15,1.2) | move(x,1.04,1.085) for x in (-0.19,0.19)]
+_peri = [box(0.15,0.19,0.11,at=(x,-0.42,1.10)) | bevel(all,0.02) for x in (-0.43,0.43)]
+_glass = [box(0.11,0.012,0.035,at=(x,-0.52,1.125)) for x in (-0.43,0.43)]
+
+# handrails, lifting hooks, pistol ports, bolts
+def _rail(s) = [(s*0.955,-0.20,1.00),(s*1.015,-0.08,1.00),(s*1.025,0.45,1.01),(s*0.975,0.85,1.01),(s*0.89,1.10,1.01),(s*0.80,1.17,1.01)]
+_rails = [tube(_rail(s),r=0.025,segs=8) for s in (-1,1)]
+_posts = [tube([(s*(p[0]+0.03),p[1],p[2]),(s*(p[0]-0.15),p[1],p[2])],r=0.022,segs=8) for s in (-1,1) for p in [(0.975,-0.05,1.00),(0.99,0.50,1.01),(0.92,0.93,1.01)]]
+_hooks = [torus(0.065,0.02,at=(x,y,z),rot=(90,0,a)) for x,y,z,a in [(-0.58,-0.66,1.11,35),(0.58,-0.66,1.11,-35),(0.0,1.28,1.125,90)]]
+_port = revolve([(0,0),(0.10,0),(0.095,0.05),(0.055,0.09),(0,0.095)],segs=24)
+_ports = [_port | rot(0,s*78,0) | move(s*0.915,0.82,0.66) for s in (-1,1)]
+_bolts = [sphere(0.022,at=(0.23*s*cos(radians(a)),-1.385,0.67+0.23*sin(radians(a)))) for s in (1,) for a in range(0,360,45)]
+
+# low ring stand
+_stand = revolve([(0.66,0.0),(0.98,0.0),(0.98,0.05),(0.90,0.06),(0.87,0.17),(0.93,0.18),(0.93,0.215),(0.66,0.215)],segs=64)
+_race = cyl(0.80,0.18,z0=0.19,segs=64)
+_sbolts = [cyl(0.028,0.03,z0=0.05,at=(0.94*cos(radians(a)),0.94*sin(radians(a)),0),segs=6) for a in range(0,360,20)]
+_gus = [box(0.02,0.07,0.11,at=(0.90*cos(radians(a)),0.90*sin(radians(a)),0.11),rot=(0,0,a+90)) for a in range(10,370,30)]
+
+# painted numbers: a long text prism cut down to a thin skin on the casting
+_skin = loft([sec(s[0],s[1],s[2],s[3],0.006) for s in _secs])
+_d1 = extrude2d([(0.0,-0.19),(0.085,-0.19),(0.085,0.19),(0.03,0.19),(-0.075,0.10),(-0.04,0.055),(0.0,0.085)], -0.5, 0.5)
+def _oval(cx,cy,a,b) = [(cx+a*cos(radians(k)), cy+b*sin(radians(k))) for k in range(0,360,20)]
+_d8 = extrude2d(_oval(0,0.092,0.092,0.098), -0.5, 0.5) | add(extrude2d(_oval(0,-0.085,0.105,0.108), -0.5, 0.5)) | cut(extrude2d(_oval(0,0.092,0.040,0.046), -0.7, 0.7)) | cut(extrude2d(_oval(0,-0.085,0.047,0.052), -0.7, 0.7))
+_d4 = extrude2d([(0.035,-0.19),(0.11,-0.19),(0.11,-0.10),(0.15,-0.10),(0.15,-0.035),(0.11,-0.035),(0.11,0.19),(0.035,0.19),(-0.13,-0.045),(-0.13,-0.10),(0.035,-0.10)], -0.5, 0.5, holes=[[(-0.05,-0.035),(0.035,-0.035),(0.035,0.085)]])
+_txt = join(_d1 | move(-0.25,0,0), [_d8, _d4 | move(0.28,0,0)])
+_tri = extrude2d([(-0.17,-0.14),(0.17,-0.14),(0.0,0.17)], -0.5, 0.5, holes=[[(-0.09,-0.095),(0.0,0.07),(0.09,-0.095)]])
+def _side(p,s,y) = p | rot(90,0,90*s) | move(s*1.0,y,0.74)
+_num = join(_side(_txt,1,0.42), [_side(_txt,-1,0.42), _side(_tri,1,-0.24), _side(_tri,-1,1.08)]) | intersect(_skin) | cut(_hull)
+
+shell_paint = join(_hull, [_seam,_weld,_lug,_posts[0]]) | move(0,0,0.12) | mat("paint", color=(0.55,0.65,0.40), roughness=0.72) | smooth(50)
+mantlet = join(_mant, [_drum,_collar]) | move(0,0,0.12) | mat("paint", color=(0.55,0.65,0.40), roughness=0.72) | smooth(40)
+gun = _barrel | move(0,0,0.12) | mat("paint", color=(0.55,0.65,0.40), roughness=0.72) | smooth(40)
+bore = join(_bore, _slits) | move(0,0,0.12) | mat("bore", color=(0.03,0.03,0.03), roughness=0.9)
+cupola = join(_cup, [_hatch]+_hh+[_grip]) | move(0,0,0.12) | mat("paint", color=(0.55,0.65,0.40), roughness=0.72) | smooth(35)
+hatches = join(_lh, _lhh+[_lhg]+_vent+_peri+_hooks+_ports+_bolts) | move(0,0,0.12) | mat("paint", color=(0.55,0.65,0.40), roughness=0.72) | smooth(40)
+rails = join(_rails[0], [_rails[1]]+_posts+_glass) | move(0,0,0.12) | mat("dark", color=(0.44,0.52,0.32), roughness=0.7)
+stand = join(_stand, [_race]+_sbolts+_gus) | mat("rust:ring", color=(0.72,0.60,0.47), roughness=0.8) | smooth(35)
+numbers = _num | move(0,0,0.12) | mat("numbers", color=(0.90,0.90,0.86), roughness=0.7)

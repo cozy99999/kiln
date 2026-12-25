@@ -1,0 +1,91 @@
+# T-34-85 turret on a low ring stand. Z up, gun toward -y, commander's side +x.
+olive = (0.34,0.43,0.27)
+def cast(p) = p | mat("concrete", color=olive)
+def paint(p) = p | mat(color=olive, roughness=0.62, name="paint")
+def steel(p) = p | mat(color=(0.27,0.31,0.20), roughness=0.5, metallic=0.4, name="steel")
+def black(p) = p | mat(color=(0.03,0.03,0.025), roughness=0.9, name="black")
+def white(p) = p | mat(color=(0.84,0.83,0.76), roughness=0.75, name="white")
+base = 0.30
+
+# plan outline: rounded hexagon, f = reach forward, r = reach back, w = half width
+def half(f,r,w) = [(0.22*w,-f), (0.50*w,-f+0.12), (0.80*w,-0.52*f), (w,0.28), (0.94*w,0.72), (0.76*w,r-0.20), (0.45*w,r-0.02)]
+def ctrl(f,r,w) = [(0,-f-0.02)] + half(f,r,w) + [(0,r)] + [(-half(f,r,w)[6-i][0], half(f,r,w)[6-i][1]) for i in range(7)]
+def plan(f,r,w) = spline(ctrl(f,r,w), 5, closed=true)
+# roof droops a little toward the front
+def sec(z,f,r,w,d=0) = [(p[0], p[1], base + z - d*clamp(-p[1]+0.5,0,1.6)) for p in plan(f,r,w)]
+# near-flat tall sides, straight sloped bustle underside (rear reach grows linearly with height)
+_hull = loft([sec(0.00,1.04,0.93,0.99), sec(0.03,1.08,0.98,1.035), sec(0.22,1.11,1.24,1.075), sec(0.42,1.11,1.50,1.065),
+  sec(0.52,1.09,1.53,1.02,0.01), sec(0.80,0.99,1.50,0.88,0.07), sec(0.91,0.93,1.45,0.81,0.09),
+  sec(0.965,0.84,1.37,0.74,0.10), sec(0.99,0.66,1.20,0.60,0.10), sec(1.00,0.38,0.92,0.40,0.10)]) | smooth(38)
+body = cast(_hull)
+# casting seam and roof weld bead
+def ring3(z,f,r,w,d,rad) = tube([sec(z,f,r,w,d)[i % len(plan(f,r,w))] for i in range(len(plan(f,r,w))+1)], r=rad, segs=6)
+seam = cast(ring3(0.42,1.11,1.50,1.065,0, 0.012))
+weld = cast(ring3(0.91,0.93,1.45,0.81,0.09, 0.009))
+
+# side numbers, wrapped onto the casting
+_skin = _hull | offset(0.012) | cut(_hull)
+# digits drawn as outlines (text3d is a blocky bitmap font)
+_seven = extrude2d([(0,0.38),(0.23,0.38),(0.23,0.33),(0.115,0),(0.045,0),(0.158,0.318),(0,0.318)], 0.8) | move(-0.26,-0.19,0)
+def oval(a,b) = [(a*cos(radians(t)), b*sin(radians(t))) for t in range(0,360,12)]
+_zero = extrude2d(oval(0.118,0.192), 0.8) | cut(extrude2d(oval(0.060,0.133), 1.0)) | move(0.135,0,0)
+_n = join(_seven, [_zero]) | scale(0.66,0.66,1) | rot(90,0,90)
+number_l = white(_n | move(0.55,0.02,base+0.53) | intersect(_skin))
+_n2 = join(_seven, [_zero]) | scale(0.66,0.66,1) | rot(90,0,-90)
+number_r = white(_n2 | move(-0.55,0.02,base+0.53) | intersect(_skin))
+
+# ---- gun ----
+zb = base + 0.45
+# tall boxy-rounded gun mask with a short rounded sleeve round the barrel
+_m = cyl(0.34, 0.98, axis=x, segs=48) | fillet(all, 0.17, segs=6) | move(0,-0.95,zb)
+_cheek = box(0.82,0.40,0.70, at=(0,-1.07,zb)) | fillet(all,0.18,segs=6)
+mantlet = cast(_m + _cheek | smooth(45))
+boot = cast(box(0.56,0.20,0.52, at=(0,-1.30,zb)) | fillet(all,0.09,segs=4))
+mbolts = steel(sphere(0.026, segs=8, at=[(x,-1.263,zb+dz) for x in (-0.37,0.37) for dz in (-0.22,0.22)]))
+def along(p) = p | rot(91.8,0,0) | move(0,-1.34,zb)
+collar = cast(along(revolve([(0,0),(0.245,0),(0.24,0.12),(0.19,0.19),(0.165,0.40),(0.145,0.47),(0,0.47)], segs=40)) | smooth(35))
+barrel = paint(along(revolve([(0,0.44),(0.122,0.44),(0.082,3.0),(0.044,3.0),(0.044,2.7),(0,2.7)], segs=36)) | smooth(30))
+muzzle = along(revolve([(0.044,2.99),(0.097,2.99),(0.099,3.14),(0.044,3.14),(0.044,2.99)], segs=36)) | smooth(30) | mat(color=(0.29,0.35,0.22), roughness=0.55, metallic=0.3, name="steel_mz")
+bore = black(along(cyl(0.043,0.02, z0=2.71)))
+mg = black(cyl(0.035,0.12,axis=y, at=(-0.34,-1.33,zb+0.02)) | cut(cyl(0.012,0.2,axis=y, at=(-0.34,-1.36,zb+0.02))))
+
+# ---- roof ----
+def roofz(y) = base + 0.998 - 0.10*clamp(-y+0.5,0,1.6)
+cx = 0.34
+cy = 0.52
+top = roofz(cy)
+_cup = revolve([(0,-0.06),(0.36,-0.06),(0.34,0.04),(0.325,0.06),(0.325,0.29),(0.30,0.32),(0,0.32)], segs=48)
+_slot = box(0.17,0.10,0.05)
+cupola = cast(_cup | cut(radial(_slot | move(0,0,0.20), 6, r=0.325, axis=z) if false else _slot, at=[(0.325*cos(radians(a)), 0.325*sin(radians(a)), 0.20) for a in (90,270)]) | cut(box(0.10,0.17,0.05), at=[(0.325,0,0.20),(-0.325,0,0.20)]) | smooth(35) | scale(1.1,1.1,1.05) | move(cx,cy,top))
+slits = black(box(0.13,0.03,0.045, at=[(cx,cy+s*0.32,top+0.21) for s in (-1,1)]) + box(0.03,0.13,0.045, at=[(cx+s*0.32,cy,top+0.20) for s in (-1,1)]))
+brows = cast(join(box(0.22,0.05,0.025, at=(cx,cy-0.33,top+0.25)), [box(0.22,0.05,0.025, at=(cx,cy+0.33,top+0.25)), box(0.05,0.22,0.025, at=(cx+0.33,cy,top+0.25)), box(0.05,0.22,0.025, at=(cx-0.33,cy,top+0.25))]))
+_lid = revolve([(0,0),(0.31,0),(0.305,0.035),(0.27,0.055),(0.19,0.11),(0.09,0.14),(0,0.148)], segs=48) | move(0,0,top+0.325) | smooth(35)
+hatch = paint(_lid | cut(box(0.7,0.014,0.4, at=(0,0,top+0.46))) | move(cx,cy,0))
+hinges = steel(join(box(0.07,0.09,0.04, at=(cx-0.12,cy+0.27,top+0.39)), [box(0.07,0.09,0.04, at=(cx+0.12,cy+0.27,top+0.39)), box(0.07,0.09,0.04, at=(cx-0.12,cy-0.27,top+0.39)), box(0.07,0.09,0.04, at=(cx+0.12,cy-0.27,top+0.39)),
+  tube([(cx-0.07,cy-0.09,top+0.43),(cx-0.07,cy-0.09,top+0.50),(cx+0.07,cy-0.09,top+0.50),(cx+0.07,cy-0.09,top+0.43)], r=0.01, segs=8)]))
+lx = -0.34
+ly = 0.34
+loader = paint(revolve([(0,-0.04),(0.30,-0.04),(0.29,0.045),(0.255,0.05),(0.245,0.085),(0.20,0.10),(0,0.105)], segs=48) | smooth(30) | scale(1.12,1.12,1.15) | move(lx,ly,roofz(ly)))
+lhinge = steel(join(box(0.30,0.07,0.06, at=(lx,ly+0.27,roofz(ly)+0.06)), [cyl(0.025,0.36,axis=x, at=(lx,ly+0.31,roofz(ly)+0.075)), tube([(lx-0.07,ly-0.15,roofz(ly)+0.09),(lx-0.07,ly-0.15,roofz(ly)+0.15),(lx+0.07,ly-0.15,roofz(ly)+0.15),(lx+0.07,ly-0.15,roofz(ly)+0.09)], r=0.011, segs=8)]))
+_dome = revolve([(0,-0.03),(0.17,-0.03),(0.17,0.03),(0.145,0.04),(0.135,0.075),(0.10,0.11),(0.055,0.13),(0,0.138)], segs=36) | smooth(40)
+vents = cast(join(_dome | scale(1.2,1.2,1.15) | move(-0.22,1.04,roofz(1.0)), [_dome | scale(1.2,1.2,1.15) | move(0.22,1.09,roofz(1.0))]))
+def scope(x,y) = join(box(0.17,0.21,0.13, at=(x,y,roofz(y)+0.03)), [box(0.18,0.07,0.035, at=(x,y-0.085,roofz(y)+0.115))])
+scopes = paint(join(scope(0.36,-0.34), [scope(-0.36,-0.34)]))
+glass = black(box(0.11,0.015,0.04, at=[(x,-0.437,roofz(-0.34)+0.045) for x in (-0.36,0.36)]))
+def hook(x,y,z,a) = arc_tube((0,0,0), 0.075, 0.085, start=-10, end=190, r=0.023) | rot(0,0,a) | move(x,y,z)
+hooks = steel(join(hook(0.56,-0.52,roofz(-0.52)-0.025,75), [hook(-0.56,-0.52,roofz(-0.52)-0.025,105), hook(0,1.27,roofz(1.2)-0.03,0)]))
+
+# ---- sides ----
+def rail(s) = [(s*0.90,-0.55,base+0.66),(s*0.965,-0.48,base+0.71),(s*0.975,0.25,base+0.73),(s*0.945,0.74,base+0.74),(s*0.86,0.82,base+0.74)]
+def post(s,y,x) = tube([(s*(x-0.13),y,base+0.70),(s*x,y,base+0.74)], r=0.022, segs=8)
+rails = steel(join(tube(rail(1),r=0.03,segs=10), [tube(rail(-1),r=0.03,segs=10)] + [post(s,p[0],p[1]) for s in (-1,1) for p in [(-0.42,0.965),(0.22,0.975),(0.70,0.95)]]))
+def rear(s) = [(s*0.66,1.33,base+0.60),(s*0.66,1.45,base+0.66),(s*0.36,1.545,base+0.66),(s*0.33,1.44,base+0.60)]
+rrails = steel(join(tube(rear(1),r=0.015,segs=8), [tube(rear(-1),r=0.015,segs=8)]))
+def port(s) = revolve([(0,0),(0.10,0),(0.095,0.05),(0.06,0.065),(0.055,0.10),(0,0.11)], segs=28) | rot(0,s*90,0) | move(s*0.965,0.66,base+0.42)
+ports = cast(join(port(1),[port(-1)]))
+
+# ---- ring collar and stand ----
+collar_ring = paint(pipe(0.87,0.62,0.11, segs=72, z0=base-0.10))
+cbolts = steel(sphere(0.022, segs=8, at=[(0.872*cos(radians(a)), 0.872*sin(radians(a)), base-0.045) for a in range(0,360,12)]))
+stand = steel(pipe(0.94,0.76,0.18, segs=72, z0=0.02) | add(pipe(1.06,0.72,0.04, segs=72, z0=0)) | add(pipe(0.98,0.74,0.035, segs=72, z0=0.17)))
+ribs = steel(join(box(0.12,0.035,0.16, at=(0.98,0,0.11)), [box(0.12,0.035,0.16) | move(0.98,0,0.11) | rot(0,0,a) for a in range(45,360,45)]))

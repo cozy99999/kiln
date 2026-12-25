@@ -1,0 +1,56 @@
+# tree stump with roots: Z up, front -y
+# root angle (deg), thickness, bend (deg), reach
+_A = [(8,0.150,14,1.55),(52,0.105,-18,1.25),(93,0.135,10,1.45),(135,0.095,22,1.15),(172,0.155,-14,1.60),(218,0.110,16,1.35),(258,0.140,-20,1.50),(296,0.100,12,1.20),(332,0.130,-10,1.40)]
+def _bump(d,a) = sum([(a_[1]/0.13)*((1+cos(radians(d-a_[0])))/2)**38 for a_ in a])
+def _lobe(d) = 1 + 0.065*cos(radians(3*d+40)) + 0.040*cos(radians(5*d+110)) + 0.022*cos(radians(11*d))
+def _R(d,z) = 0.515*_lobe(d) + 0.10*(1-clamp(z/0.45,0,1))**3 + _bump(d,_A)*(0.04 + 0.22*(1-clamp(z/0.52,0,1))**1.6)
+def _fur(d,z) = 0.024*abs(sin(radians(d*17 + 38*sin(z*13+radians(d*5)) + 25*sin(z*31+radians(d*11)))))**0.45
+def _P(d,z,r) = (r*cos(radians(d)), r*sin(radians(d)), z)
+_Z = [-0.05,0.0,0.03,0.06,0.09,0.125,0.16,0.195,0.23,0.265,0.30,0.335,0.37,0.405,0.44,0.475,0.505,0.53,0.545]
+def _ring(z,in_=0) = [_P(k*1.5, z + (0.006*sin(radians(k*13)) if z>0.54 else 0), _R(k*1.5,z) + _fur(k*1.5,z) - 0.012 - in_) for k in range(240)]
+_trunk = loft([_ring(z) for z in _Z])
+
+# roots: lumpy tapering lofts along snaking paths
+def _dirv(p,i) = vnorm(vsub(p[min(i+1,len(p)-1)], p[max(i-1,0)]))
+def _sidev(p,i) = vnorm(vcross(_dirv(p,i),(0,0,1)))
+def _upv(p,i) = vcross(_sidev(p,i), _dirv(p,i))
+def _rsec(p,i,w0,seed,t) = [vadd(p[i], vadd(vmul(_sidev(p,i), (w0*(1-t)**0.85+0.026)*cos(radians(k*18))*(1+0.16*abs(sin(radians(k*54+t*260+seed*40)))+0.10*rand(i*20+k,seed))), vmul(_upv(p,i), (w0*(1-t)**0.85+0.026)*(1.20-0.60*t)*sin(radians(k*18))*(0.55+0.45*abs(sin(radians(k*18))))*1.15*(1+0.16*abs(sin(radians(k*54+t*260+seed*40)))+0.10*rand(i*20+k+7,seed))))) for k in range(20)]
+def _loft_path(p,w0,seed) = loft([_rsec(p,i,w0,seed,i/(len(p)-1)) for i in range(len(p)-1)] + [[p[len(p)-1]]])
+def _path(a,b,L) = spline([_P(a,0.27,0.40), _P(a,0.15,0.66), _P(a+b*0.15,0.070,0.90), _P(a+b*0.45,0.040,L*0.74), _P(a+b*0.25,0.008,L*0.90), _P(a+b*0.5,-0.08,L*1.06)], n=6)
+_roots = [_loft_path(_path(_A[i][0],_A[i][2],_A[i][3]*0.92), _A[i][1]*1.3, i) for i in range(9)]
+# forks leaving the main roots
+def _fork(a,r,z,side,w,seed) = _loft_path(spline([_P(a,z,r), _P(a+side*7,z*0.7,r+0.20), _P(a+side*10,0.020,r+0.42), _P(a+side*14,-0.06,r+0.66)], n=6), w, seed)
+_forks = [_fork(11,0.82,0.085,-1,0.070,11), _fork(95,0.85,0.080,1,0.062,12), _fork(168,0.80,0.090,1,0.075,13), _fork(214,0.90,0.070,-1,0.050,14), _fork(255,0.84,0.080,1,0.068,15), _fork(328,0.88,0.075,1,0.055,16), _fork(50,0.78,0.070,1,0.045,17)]
+
+# cut face: lobed growth rings stepping in toward an off-centre pith
+_px = 0.07
+_py = 0.05
+def _outline(s,i) = [(_px + (_R(k*3,0.545)*0.955*cos(radians(k*3))-_px)*s*(1+0.010*s*(1-s)*4*sin(radians(k*21+i*67))), _py + (_R(k*3,0.545)*0.955*sin(radians(k*3))-_py)*s*(1+0.010*s*(1-s)*4*sin(radians(k*15+i*31)))) for k in range(120)]
+_S = [1.0,0.945,0.93,0.86,0.845,0.775,0.763,0.69,0.678,0.61,0.598,0.52,0.508,0.43,0.418,0.34,0.328,0.25,0.238,0.16,0.148,0.06]
+def _disc(i) = extrude2d(_outline(_S[i],i), 0.535, 0.5525 + 0.00045*i)
+sap = join(_disc(0), [_disc(i) for i in (2,4,6,8)]) | mat("cut:sap", color=(0.82,0.81,0.76), roughness=0.85)
+sapline = join(_disc(1), [_disc(i) for i in (3,5,7,9)]) | mat("cut:sapline", color=(0.66,0.63,0.57), roughness=0.85)
+heart = join(_disc(10), [_disc(i) for i in (12,14,16,18,20)]) | mat("cut:heart", color=(0.76,0.72,0.65), roughness=0.85)
+heartline = join(_disc(11), [_disc(i) for i in (13,15,17,19,21)]) | mat("cut:heartline", color=(0.60,0.55,0.48), roughness=0.85)
+# radial drying cracks
+def _crack(a,L,w,seed) = extrude2d([(_px+cos(radians(a+90))*0.003+cos(radians(a))*0.0, _py+sin(radians(a+90))*0.003), (_px+cos(radians(a-4))*L*0.35, _py+sin(radians(a-4))*L*0.35), (_px+cos(radians(a+2))*L*0.68+cos(radians(a+90))*w*0.2, _py+sin(radians(a+2))*L*0.68+sin(radians(a+90))*w*0.2), (_px+cos(radians(a))*L, _py+sin(radians(a))*L), (_px+cos(radians(a+3))*L*0.67+cos(radians(a+90))*(w*1.2), _py+sin(radians(a+3))*L*0.67+sin(radians(a+90))*(w*1.2)), (_px+cos(radians(a-3))*L*0.34+cos(radians(a+90))*w*0.7, _py+sin(radians(a-3))*L*0.34+sin(radians(a+90))*w*0.7)], 0.55, 0.5635)
+cracks = join(_crack(15,0.46,0.013,1), [_crack(128,0.34,0.009,2), _crack(205,0.52,0.015,3), _crack(262,0.22,0.006,4), _crack(320,0.40,0.008,5), _crack(68,0.20,0.005,6)]) | mat("cut:crack", color=(0.40,0.34,0.28), roughness=0.95)
+
+# moss on the shaded side and root tops
+def _tuft(q,s,i) = icosphere(s,1) | scale(1+0.6*rand(i,8),1+0.6*rand(i,9),0.55+0.3*rand(i,10)) | move(q[0],q[1],q[2])
+def _md(i) = 195 + 95*rand(i,21) + 14*sin(i*7)
+def _mz(i) = 0.02 + 0.33*rand(i,22)**2
+_m1 = [_tuft(_P(_md(i), _mz(i), _R(_md(i),_mz(i))-0.008), 0.010+0.022*rand(i,23), i) for i in range(220)]
+def _mt(j,i) = _path(_A[j][0],_A[j][2],_A[j][3])[i]
+_m2 = [_tuft((_mt(j,i)[0]+0.05*(rand(i*9+n+j,31)-0.5), _mt(j,i)[1]+0.05*(rand(i*9+n+j,32)-0.5), _mt(j,i)[2]+_A[j][1]*(1-i/30)*1.05), 0.010+0.016*rand(i*9+n+j,33), i*9+n) for j in (5,6,7) for i in range(4,18) for n in range(3)]
+moss = join(_m1[0], [_m1[i] for i in range(1,220)] + _m2) | mat("moss", color=(0.52,0.62,0.26), roughness=1.0)
+
+# wood chips and fallen leaves
+def _sc(i,s) = (0.55 + 1.15*rand(i,s))
+def _chip(i) = box(0.015+0.035*rand(i,41), 0.008+0.014*rand(i,42), 0.004+0.006*rand(i,43)) | rot(12*rand(i,44), 14*rand(i,45), 360*rand(i,46)) | move(_sc(i,47)*cos(6.283*rand(i,48)), _sc(i,47)*sin(6.283*rand(i,48)), 0.012)
+chips = join(_chip(0), [_chip(i) for i in range(1,110)]) | mat("cut:chips", color=(0.80,0.70,0.52), roughness=0.9)
+def _leaf(i,o) = extrude2d([(-0.04,0),(-0.015,0.022),(0.02,0.018),(0.045,0),(0.018,-0.020),(-0.018,-0.021)], 0, 0.002) | rot(18*rand(i+o,51)-9, 18*rand(i+o,52)-9, 360*rand(i+o,53)) | move(_sc(i+o,54)*cos(6.283*rand(i+o,55)), _sc(i+o,54)*sin(6.283*rand(i+o,55)), 0.012)
+leaves = join(_leaf(0,0), [_leaf(i,0) for i in range(1,160)]) | mat("leaf:brown", color=(0.62,0.52,0.36), roughness=0.9)
+leaves2 = join(_leaf(0,500), [_leaf(i,500) for i in range(1,90)]) | mat("leaf:tan", color=(0.76,0.68,0.48), roughness=0.9)
+
+bark = join(_trunk, _roots + _forks) | mat("bark:stump", color=(0.66,0.62,0.57), roughness=1.0) | smooth(55)
