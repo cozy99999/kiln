@@ -22,7 +22,7 @@ export async function buildTrees(scene, spots) {
   const tints = ['#c9d6a8', '#aebf8c', '#d8dcb0', '#9fb58a'];
   const mats = tints.map((color) => leafMaterial(leaf, { color }));
   const kinds = [];
-  for (const near of [true, false]) for (let k = 0; k < 4; k++) kinds.push({ near, k, t: makeTree({ seed: 11 + k, height: 8 + k * 0.5, spread: 0.3 + k * 0.02, cards: near ? 260 : 75 }) });
+  for (const near of [true, false]) for (let k = 0; k < 4; k++) kinds.push({ near, k, t: makeTree({ seed: 11 + k, height: 8 + k * 0.5, spread: 0.3 + k * 0.02, cards: near ? 200 : 60, pads: 0.55 }) });
   const trunk = new Forge().cyl(0.1, 0.22, 4.5, '#5a4a3a', { seg: 5, mat: 'bark' }).build();
   const R = rng(77), q = new THREE.Quaternion(), v = new THREE.Vector3(), one = new THREE.Vector3();
   const cells = new Map();

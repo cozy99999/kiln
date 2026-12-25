@@ -1,6 +1,6 @@
 {
   "title": "Highcrest Run",
-  "hdri": "kloofendal_48d_partly_cloudy_puresky",
+  "hdri": "qwantani_dusk_2_puresky",
   "materials": [
     "asphalt",
     "concrete",
@@ -38,62 +38,88 @@
     {
       "name": "grid",
       "ticks": 150,
-      "hour": 17.6,
+      "hour": 19.2,
       "cam": 0
     },
     {
       "name": "tv",
       "ticks": 540,
-      "hour": 17.9,
-      "cam": 2
+      "hour": 19.2,
+      "cam": 2,
+      "hud": false
     },
     {
       "name": "racing",
       "ticks": 780,
-      "hour": 17.6,
-      "cam": 0
+      "hour": 19.2,
+      "cam": 0,
+      "hud": false
     },
     {
       "name": "city",
       "ticks": 790,
-      "hour": 17.5,
-      "cam": 1
+      "hour": 19.2,
+      "cam": 1,
+      "hud": false
     },
     {
       "name": "summit",
       "ticks": 1500,
-      "hour": 18.3,
-      "cam": 3
+      "hour": 19.2,
+      "cam": 3,
+      "hud": false
     },
     {
       "name": "climb",
       "ticks": 2000,
-      "hour": 18.4,
-      "cam": 0
+      "hour": 19.2,
+      "cam": 0,
+      "hud": false
     },
     {
       "name": "dusk",
       "ticks": 4000,
-      "hour": 19.3,
+      "hour": 19.2,
       "cam": 0
     },
     {
       "name": "close-car",
       "ticks": 150,
-      "hour": 17.6,
-      "cam": 4
+      "hour": 19.2,
+      "cam": 4,
+      "hud": false
+    },
+    {
+      "name": "car-rear",
+      "ticks": 230,
+      "hour": 19.2,
+      "cam": 7,
+      "t": 1,
+      "hud": false
     },
     {
       "name": "close-house",
       "ticks": 540,
-      "hour": 17.6,
-      "cam": 5
+      "hour": 19.2,
+      "cam": 5,
+      "hud": false
     },
     {
       "name": "close-tree",
       "ticks": 790,
-      "hour": 17.4,
-      "cam": 6
+      "hour": 19.2,
+      "cam": 6,
+      "hud": false
+    },
+    {
+      "name": "ingame",
+      "ticks": 2300,
+      "hour": 19.2,
+      "cam": 0,
+      "speed": 0.2,
+      "sim": {
+        "human": true
+      }
     }
   ],
   "leaves": [

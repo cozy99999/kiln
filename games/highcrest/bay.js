@@ -35,7 +35,7 @@ export function buildBay(scene) {
       }
     }
   }
-  const mat = forgeMaterial();
+  const mat = forgeMaterial({ rooms: true });
   const bridge = new THREE.Mesh(f.build(), mat);
   scene.add(bridge);
 

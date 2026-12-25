@@ -4,7 +4,10 @@ import { Forge, forgeMaterial, groundMaterial } from '../../engine/forge.js';
 import { Signs, signMaterial } from '../../engine/signs.js';
 import { rng } from '../../engine/rng.js';
 import { crowd } from './crowd.js';
+import { sweep } from '../../engine/sweep.js';
 import { track, HALF, place } from './track.js';
+
+const SPONSORS = ['HIGHCREST RUN', 'KILN', 'TORQUE OIL', 'MERIDIAN TYRES', 'EMBER ENERGY', 'APEX BRAKES', 'NORTHLINE', 'VOLTA RACING'];
 
 const RED = ['#9e3a30', '#8a3a33', '#a2534a'], WHITE = ['#cfcbc0', '#b5b0a4', '#c4bfb2'], RAIL = ['#8d9299', '#858a90', '#959799'];
 
@@ -56,41 +59,41 @@ function ribbon(d0, d1, lift, material) {
 }
 
 export function buildRoad(scene) {
-  const R = rng(77), mat = forgeMaterial(), signs = new Signs();
-  scene.add(ribbon(-HALF, HALF, 0.04, groundMaterial('asphalt', { color: '#4b4d52', tile: 6 })));
+  const R = rng(77), mat = forgeMaterial({ rooms: true }), signs = new Signs(SPONSORS);
+  scene.add(ribbon(-HALF, HALF, 0.04, groundMaterial('asphalt', { color: '#3a3c42', tile: 6, wet: { puddles: 0.45, size: 7, damp: 0.45 } })));
   skids(scene, rng(78));
   const walk = groundMaterial('concrete', { color: '#b4aea4', tile: 3 });
   scene.add(ribbon(-HALF - 5.5, -HALF, 0.1, walk), ribbon(HALF, HALF + 5.5, 0.1, walk));
 
   const f = new Forge({ '#8d9299': 'metal' });
   const L = track.length;
-  for (let s = 0; s < L; s += 2) {
-    const i = track.wrap(Math.floor(s)), bend = Math.abs(track.curve[i]);
-    for (const side of [-1, 1]) {
-      // edge line or red/white kerb
-      if (bend > 0.008) along(f, s, side * (HALF - 0.45), 0.02, 2.05, 0.09, 0.9, (Math.floor(s / 2) % 2 ? RED : WHITE)[Math.floor(R() * 3)]); // weathered unevenly
-      else along(f, s, side * (HALF - 0.4), 0.03, 2.05, 0.03, 0.18, '#e8e6de');
-    }
-    if (Math.floor(s / 2) % 4 < 2) along(f, s, 0, 0.03, 2.05, 0.025, 0.14, '#cfccc2');
+  // paint and kerbs, swept so they follow every bend and crest
+  const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, side: THREE.DoubleSide });
+  const bendAt = (s) => Math.abs(track.curve[track.wrap(Math.floor(s))]), shade = (list, s) => list[Math.floor(s * 7.31) % 3];
+  for (const side of [-1, 1]) {
+    scene.add(sweep({ at, to: L, step: 2, material: paint, profile: [[side * (HALF - 0.5), 0.055], [side * (HALF - 0.32), 0.055]], flip: side < 0, color: (s) => bendAt(s) > 0.008 ? null : '#d9d7cf' }));
+    scene.add(sweep({ at, to: L, step: 1, material: paint, flip: side < 0,
+      profile: [[side * (HALF - 1), 0.045], [side * (HALF - 0.72), 0.085], [side * (HALF - 0.15), 0.12], [side * (HALF + 0.02), 0.1]],
+      color: (s, i) => bendAt(s) > 0.008 ? shade(i % 2 ? RED : WHITE, s) : null }));
+    // W-beam guardrail: two waves of pressed steel, painted on the outside of a bend, on posts
+    const w = (y) => [[0, y], [-0.07, y + 0.05], [-0.07, y + 0.11], [0, y + 0.16]], face = (l) => l.map(([d, y]) => [side * (HALF + 0.42 + d), y]);
+    const steel = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.75, roughness: 0.38, side: THREE.DoubleSide });
+    scene.add(sweep({ at, to: L, step: 2, material: steel, flip: side < 0, profile: face([...w(0.38), ...w(0.57), [0, 0.76]]), color: (s) => shade(RAIL, Math.floor(s / 4)) }));
+    scene.add(sweep({ at, to: L, step: 2, material: steel, flip: side < 0, profile: face([[-0.05, 0.82], [-0.08, 0.86], [-0.08, 1.0], [-0.05, 1.04], [0.12, 1.04]]),
+      color: (s) => { const b = track.curve[track.wrap(Math.floor(s))]; return Math.sign(-b) === side && Math.abs(b) > 0.012 ? shade(Math.floor(s / 4) % 2 ? RED : WHITE, s) : '#23262d'; } }));
   }
-  for (let s = 0; s < L; s += 4) {
-    const bend = track.curve[track.wrap(Math.floor(s))];
-    for (const side of [-1, 1]) {
-      const d = side * (HALF + 0.45), outer = -Math.sign(bend) === side && Math.abs(bend) > 0.012;
-      along(f, s, d, 0.3, 4.1, 0.28, 0.14, RAIL[Math.floor(R() * 3)]);
-      along(f, s, d, 0.68, 4.1, 0.28, 0.14, outer ? (Math.floor(s / 4) % 2 ? RED : WHITE)[Math.floor(R() * 3)] : RAIL[Math.floor(R() * 3)]);
-      along(f, s, d + side * 0.12, 0, 0.14, 1.05, 0.14, '#4a4e56');
-      if (s % 16 === 0) { // catch fence
-        along(f, s, d + side * 0.25, 0, 0.1, 3.1, 0.1, '#3a3e46');
-        along(f, s + 8, d + side * 0.25, 3, 16.1, 0.035, 0.035, '#565b64');
-      }
-    }
+  scene.add(sweep({ at, to: L, step: 2, material: paint, profile: [[-0.07, 0.055], [0.07, 0.055]], color: (s, i) => i % 4 < 2 ? '#cfccc2' : null }));
+  for (let s = 0; s < L; s += 4) for (const side of [-1, 1]) {
+    const d = side * (HALF + 0.45);
+    along(f, s, d + side * 0.12, 0, 0.12, 1.03, 0.12, '#4a4e56');
+    if (s % 16 === 0) along(f, s, d + side * 0.25, 0, 0.1, 3.1, 0.1, '#3a3e46'); // catch fence
   }
+  for (const side of [-1, 1]) for (const y of [1.6, 2.35, 3.05]) scene.add(sweep({ at, to: L, step: 4, material: paint, profile: [[side * (HALF + 0.7), y], [side * (HALF + 0.7), y + 0.025]], color: '#565b64' }));
   // advertising boards on the barriers
   for (let s = 30, k = 0; s < L; s += 26, k++) {
     const side = k % 2 ? 1 : -1, a = aim(s);
     if (Math.abs(aim(s - 3.2).yaw - aim(s + 3.2).yaw) > 0.05) continue; // a flat board would cut through a curved barrier
-    signs.add(Math.floor(R() * signs.count), { at: at(s, side * (HALF + 0.33), 0.62), rot: a.yaw + (side > 0 ? Math.PI : 0), w: 6.4, h: 0.85 });
+    signs.add(1 + Math.floor(R() * (signs.count - 1)), { at: at(s, side * (HALF + 0.62), 1.62), rot: a.yaw + (side > 0 ? Math.PI : 0), w: 6.4, h: 0.85 });
   }
   // street lamps
   for (let s = 12, k = 0; s < L; s += 28, k++) {
@@ -105,7 +108,7 @@ export function buildRoad(scene) {
   along(f, 1, 0, 6.6, 0.8, 1.7, HALF * 2 + 3, '#22252c');
   for (let c = -2; c <= 2; c++) along(f, 0.55, c * 1.1, 6.15, 0.2, 0.45, 0.5, '#ff2418', { glow: 1 });
   const gantry = aim(1);
-  signs.add(30, { at: at(0.55, 0, 7.45), rot: gantry.yaw - Math.PI / 2, w: 12, h: 1.55 });
+  signs.add(0, { at: at(0.55, 0, 7.45), rot: gantry.yaw - Math.PI / 2, w: 12, h: 1.55 });
   // aluminium bleachers on a steel frame, a full crowd and a canvas roof
   const people = [];
   for (const [side, from, to] of [[1, -62, 34], [-1, -40, 20]]) {
@@ -133,6 +136,6 @@ export function buildRoad(scene) {
   crowd(scene, people, R);
   const mesh = new THREE.Mesh(f.build(), mat);
   mesh.castShadow = mesh.receiveShadow = true;
-  const boards = new THREE.Mesh(signs.build(), signMaterial());
+  const boards = new THREE.Mesh(signs.build(), signMaterial(SPONSORS, { font: 'italic 900 44px "Arial Black", Arial, sans-serif', aspect: 7.6, cell: 128, border: false, glow: 0.42, styles: [['#0b0c12', '#ffffff'], ['#1b1420', '#ff6a5c'], ['#b9bdc6', '#11131a'], ['#0a57c2', '#ffffff'], ['#0b0c12', '#ff8a3c'], ['#f2a50f', '#14110a'], ['#0b0c12', '#36e0c8'], ['#5b35d6', '#ffffff']] }));
   scene.add(mesh, boards);
 }

@@ -1,6 +1,7 @@
 // Downtown towers, hill houses, trees and the summit tower. Looks only.
 import * as THREE from 'three';
-import { Forge, forgeMaterial, groundMaterial } from '../../engine/forge.js';
+import { forgeMaterial, groundMaterial } from '../../engine/forge.js';
+import { Chunks } from '../../engine/chunks.js';
 import { pole, wires } from '../../engine/facade.js';
 import { house } from './houses.js';
 import { rng } from '../../engine/rng.js';
@@ -35,12 +36,12 @@ const SKIN = { '#b8735a': 'brick', '#a4604a': 'brick', '#e8ddc8': 'plaster', '#e
 
 export function buildCity(scene, ground) {
   const trees = [], parked = [];
-  const R = rng(9001), chunks = new Map();
+  const R = rng(9001), town = new Chunks({ skin: SKIN }), glass = new Map();
   const pick = (list) => list[Math.floor(R() * list.length)];
   const chunk = (x, z) => {
-    const key = Math.floor(x / 160) + ':' + Math.floor(z / 160);
-    if (!chunks.has(key)) chunks.set(key, { f: new Forge(SKIN), g: panes() });
-    return chunks.get(key);
+    const f = town.at(x, z);
+    if (!glass.has(f)) glass.set(f, panes());
+    return { f, g: glass.get(f) };
   };
   const clear = (x, z, radius) => {
     const n = nearRoad(x, z), stands = n.s > track.length - 75 || n.s < 45;
@@ -58,7 +59,7 @@ export function buildCity(scene, ground) {
         for (let k = 0; k < cols; k++) {
           const u = (k + 0.5) / cols * span - span / 2;
           g.quad(x + n[0] * off + (n[2] ? u : 0), y0 + f * floorH + floorH * 0.55, z + n[2] * off + (n[0] ? u : 0), n, span / cols * ww, floorH * wh, glass,
-            R() < (office ? 0.6 : lit * 0.3) ? 0.4 + R() * 0.6 : 0, gloss);
+            R() < (office ? 0.7 : lit * 1.3) ? 0.4 + R() * 0.6 : 0, gloss);
         }
       }
     }
@@ -239,15 +240,10 @@ export function buildCity(scene, ground) {
     f.cyl(0.08, 0.16, 6, '#8c9096', { at: [x, y + 50.3, z] });
   }
 
-  const mat = forgeMaterial({ reflect: 1 });
-  for (const { f, g } of chunks.values()) {
-    const parts = f.parts;
+  for (const [f, g] of glass) {
     const windows = g.build();
-    if (windows.attributes.position.count) parts.push(windows);
-    if (!parts.length) continue;
-    const mesh = new THREE.Mesh(f.build(), mat);
-    mesh.castShadow = mesh.receiveShadow = true;
-    scene.add(mesh);
+    windows.userData.tier = 'mid';
+    if (windows.attributes.position.count) f.parts.push(windows);
   }
-  return { trees, parked };
+  return { trees, parked, town: town.finish(scene, forgeMaterial({ reflect: 1, rooms: true })) };
 }

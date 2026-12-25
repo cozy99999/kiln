@@ -25,7 +25,7 @@ export function house(f, R, { x, y, z, yaw, width = 6.4, depth = 9, floors = 3, 
   const cos = Math.cos(yaw), sin = Math.sin(yaw);
   const at = [x - cos * width / 2, y, z + sin * width / 2];
   const w = wall(f, { at, yaw, width, color, mat });
-  const style = { frame: trim, trim, lit: 0.2, rand: R };
+  const style = { frame: trim, trim, lit: 0.5, rand: R };
   const mirror = R() < 0.5, U = (u, span) => (mirror ? width - u - span : u);
   const bayFront = 1.6, bayW = bayFront + 2 * 0.75 * 0.66, bayU = U(0.35, bayW);
   const upper = ground + 0.1;

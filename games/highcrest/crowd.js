@@ -31,7 +31,7 @@ export function crowd(scene, people, R) {
     return new THREE.Matrix4().compose(v.set(p.x, p.y, p.z), q.setFromEuler(e), s.set(k, k * (0.94 + R() * 0.14), k));
   });
   for (const [name, geo] of Object.entries(P)) {
-    const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: 0.85 }), n);
+    const mesh = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: 0.85, color: '#9aa0b8' }), n);
     const list = palette[name];
     for (let i = 0; i < n; i++) {
       mesh.setMatrixAt(i, m.copy(mats[i]));

@@ -57,15 +57,9 @@ export function buildStreet(scene) {
       for (const off of [0, 1.6 * px]) { x.beginPath(); x.moveTo(sx + off, sy); x.quadraticCurveTo(sx + off, sy + len / 2, sx + off + bend, sy + len); x.stroke(); }
     }
     x.strokeStyle = 'rgba(12,12,12,0.55)'; x.lineWidth = 1.5;
-    for (let i = 0; i < 40; i++) { // cracks, sealed with tar
-      let cx = R() * w, cy = R() * h;
-      x.beginPath(); x.moveTo(cx, cy);
-      for (let k = 0; k < 8; k++) { cx += (R() - 0.5) * 34; cy += R() * 26; x.lineTo(cx, cy); }
-      x.stroke();
-    }
     for (let i = 0; i < 3; i++) { // manhole covers
       const cx = w / 2 + (R() - 0.5) * 8 * px, cy = R() * (h - 80) + 40;
-      for (const [r, col] of [[0.48, '#4a4744'], [0.4, '#262524'], [0.3, '#3a3836']]) { x.fillStyle = col; x.beginPath(); x.ellipse(cx, cy, r * px, r * py, 0, 0, 7); x.fill(); }
+      for (const [r, col] of [[0.48, '#55524e'], [0.42, '#3b3936'], [0.36, '#494643']]) { x.fillStyle = col; x.beginPath(); x.ellipse(cx, cy, r * px, r * py, 0, 0, 7); x.fill(); }
     }
   });
   overlay(scene, -HALF, HALF, 0.052, wear, 56);
@@ -89,7 +83,9 @@ export function buildStreet(scene) {
     const side = R() < 0.5 ? -1 : 1, d = side * (HALF + 3.1 + R() * 0.5);
     place(s, d, o);
     const x = o.x, y = o.y + 0.1, z = o.z, yaw = Math.atan2(-o.tz, o.tx), k = R();
-    if (k < 0.18) f.cyl(0.17, 0.2, 0.6, '#c9a21f', { at: [x, y, z] }).ball(0.18, '#c9a21f', { at: [x, y + 0.62, z] }).cyl(0.07, 0.07, 0.5, '#8a6f16', { at: [x, y + 0.38, z], rot: [0, yaw, Math.PI / 2] });
+    if (k < 0.18) f.cyl(0.17, 0.17, 0.05, '#54241f', { at: [x, y, z] }).cyl(0.105, 0.12, 0.44, '#6e2f27', { at: [x, y + 0.05, z] }).cyl(0.155, 0.155, 0.045, '#54241f', { at: [x, y + 0.47, z] })
+      .cyl(0.08, 0.13, 0.13, '#6e2f27', { at: [x, y + 0.515, z] }).cyl(0.03, 0.035, 0.07, '#3b3d40', { at: [x, y + 0.64, z] })
+      .cyl(0.055, 0.055, 0.36, '#a7a294', { at: [x, y + 0.16, z], rot: [0, yaw, Math.PI / 2] });
     else if (k < 0.38) f.cyl(0.3, 0.26, 0.95, '#2f4a3c', { at: [x, y, z] }).cyl(0.33, 0.33, 0.08, '#1f2b25', { at: [x, y + 0.95, z] });
     else if (k < 0.58) f.cyl(0.035, 0.035, 1.1, '#6d7076', { at: [x, y, z] }).box(0.2, 0.32, 0.14, '#4b5058', { at: [x, y + 1.1, z], rot: [0, yaw, 0] });
     else if (k < 0.76) f.cyl(0.035, 0.035, 2.5, '#8a8e94', { at: [x, y, z] }).box(0.04, 0.55, 0.4, '#e9e7df', { at: [x, y + 2.1, z], rot: [0, yaw, 0] }).box(0.05, 0.12, 0.34, '#a82a22', { at: [x, y + 2.42, z], rot: [0, yaw, 0] });
