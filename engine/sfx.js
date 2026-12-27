@@ -107,5 +107,37 @@ export function createSfx(engine, sounds) {
     src.start(); lfo.start();
     beds.set(name, g);
   }
-  return { play, bed };
+  // Wind in grass or reeds, in gusts with real quiet between them. A bed() that never stops is heard as hiss;
+  // this is thousands of tiny rustles that swell and die away, plus a low breath of air. Call every frame.
+  let windAt = 0;
+  function gust(t, dur, vol) {
+    const rate = 400, n = Math.ceil(dur * rate), leaves = new Float32Array(n), air = new Float32Array(n);
+    for (let i = 0, g = 0; i < n; i++) {
+      const swell = Math.sin((Math.PI * i) / (n - 1)) ** 2;
+      g *= 0.55;
+      if (Math.random() < 0.09 * swell) g = 0.35 + Math.random() * 0.65;
+      leaves[i] = g * swell * vol;
+      air[i] = swell ** 2 * vol * 0.22;
+    }
+    const pan = ctx.createStereoPanner(), from = Math.random() * 1.2 - 0.6;
+    pan.pan.setValueAtTime(from, t); pan.pan.linearRampToValueAtTime(-from, t + dur);
+    pan.connect(engine.audio.master);
+    for (const [curve, freq, q] of [[leaves, 2300 + Math.random() * 900, 0.9], [air, 240 + Math.random() * 120, 2.5]]) {
+      const src = ctx.createBufferSource(); src.buffer = noise(ctx); src.loop = true;
+      const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+      const g = ctx.createGain(); g.gain.value = 0; g.gain.setValueCurveAtTime(curve, t, dur);
+      src.connect(f).connect(g).connect(pan);
+      src.start(t, Math.random()); src.stop(t + dur + 0.05);
+    }
+  }
+  function wind({ vol = 0.1, every = 7, length = 3.2 } = {}) {
+    if (!ready()) return;
+    const now = ctx.currentTime;
+    if (windAt < now - 1 || windAt > now + 60) windAt = now + 0.3; // first call, or a new context
+    if (windAt > now + 0.2) return;
+    const dur = length * (0.7 + Math.random() * 0.6);
+    gust(windAt + 0.05, dur, vol * (0.6 + Math.random() * 0.4));
+    windAt += dur + every * (0.4 + Math.random() * 1.2);
+  }
+  return { play, bed, wind };
 }

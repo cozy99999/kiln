@@ -24,6 +24,8 @@ const SOUNDS = {
   parry: { layers: [{ n: 'sine', f0: 2900, f1: 2860, dur: 1.1, vol: 0.24 }, { n: 'sine', f0: 4350, f1: 4300, dur: 0.8, vol: 0.12 }, { n: 'noise', f0: 7000, f1: 3000, dur: 0.09, vol: 0.6 }], ref: 20, echo: 0.45 },
   hit: { layers: [{ n: 'noise', f0: 2400, f1: 260, dur: 0.17, vol: 0.8 }, { n: 'sine', f0: 150, f1: 55, dur: 0.16, vol: 0.6 }], ref: 14 },
   hurt: { layers: [{ n: 'noise', f0: 900, f1: 150, dur: 0.22, vol: 0.8 }, { n: 'sawtooth', f0: 140, f1: 90, dur: 0.22, vol: 0.2, filter: 'lowpass' }], ref: 14 },
+  step: { layers: [{ n: 'noise', f0: 1300, f1: 260, dur: 0.075, vol: 0.34, filter: 'lowpass' }, { n: 'noise', f0: 3400, f1: 2400, dur: 0.11, vol: 0.09, at: 0.015, filter: 'bandpass', q: 1.4 }, { n: 'sine', f0: 105, f1: 55, dur: 0.08, vol: 0.3 }], ref: 8, gap: 0.05, max: 6, echo: 0.04 },
+  cricket: { layers: [0, 0.07, 0.14].map((at) => ({ n: 'sine', f0: 4550, dur: 0.045, vol: 0.05, at, attack: 0.012 })), ref: 40, echo: 0.25 },
   fall: { layers: [{ n: 'noise', f0: 500, f1: 90, dur: 0.3, vol: 0.7, at: 0.55 }], ref: 14 },
 };
 
@@ -90,7 +92,25 @@ export async function createView(engine, sim) {
     steel.burst(at(x, z, 1.25), { dir: new THREE.Vector3((p.x - f.x) / l * 0.4, 0.75, (p.z - f.z) / l * 0.4), count, speed, spread: 1, floor: height(x, z) + 0.02 });
   }
   let zoom = 0;
-  let shake = 0, smokeClock = 0, kills = 0, now = 0;
+  let shake = 0, smokeClock = 0, kills = 0, now = 0, chirp = 2;
+  // footfalls follow the distance each fighter has covered
+  const strides = new Map();
+  function footsteps() {
+    const s = sim.state();
+    for (const f of [s.player, ...s.foes]) {
+      if (f.state === 'dead') continue;
+      const w = strides.get(f) || { x: f.x, z: f.z, run: 0, v: 0 };
+      strides.set(f, w);
+      const d = Math.hypot(f.x - w.x, f.z - w.z);
+      w.x = f.x; w.z = f.z;
+      if (d > 1) { w.run = 0; continue; } // placed, not walked
+      w.run += d;
+      const stride = d > 0.06 ? 1.25 : 0.75;
+      if (w.run < stride) continue;
+      w.run = 0;
+      sfx.play('step', { x: f.x, y: height(f.x, f.z), z: f.z, gain: d > 0.06 ? 1 : 0.65 });
+    }
+  }
 
   const P = () => sim.state().player;
   const at = (x, z, y = 0) => new THREE.Vector3(x, height(x, z) + y, z);
@@ -216,7 +236,9 @@ export async function createView(engine, sim) {
     }
     sparks.update(dt, engine.camera); blood.update(dt, engine.camera); smoke.update(dt, engine.camera);
     shake *= Math.exp(-(engine.realDt || dt) * 9);
-    sfx.bed('wind', { cutoff: 420, drift: 260, speed: 0.08, vol: 0.09 });
+    sfx.wind({ vol: 0.11, every: 6 });
+    if (now > chirp) { chirp = now + 1.8 + R() * 4; sfx.play('cricket', { x: p.x + (R() - 0.5) * 24, y: height(p.x, p.z), z: p.z + (R() - 0.5) * 24 }); }
+    footsteps();
     cues(dt); steel.update(dt, engine.camera);
     const s = sim.state(), real = engine.realDt || dt;
     zoom += ((engine.pace < 0.6 ? 1 : 0) - zoom) * (1 - Math.exp(-real * (engine.pace < 0.6 ? 16 : 5)));

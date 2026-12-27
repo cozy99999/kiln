@@ -12,6 +12,7 @@ kiln test <game>           headless: invariants, determinism, goals, sim speed
 kiln shot <game> [query]   build, run in headless Chrome, save screenshots, report errors/fps
                             (query e.g. quality=low or gpu=webgl to check the fallback;
                             only=tv,racing takes just those shots: 'off=wet&only=tv')
+kiln film <game> <takes.json> [take...]   frame-exact 60 fps mp4 masters with sound into ../promo/footage/
 kiln build <game>          single self-contained dist/<game>.html
 kiln check <game>          test + shot
 kiln export <game> <web|mac|android> [--debug-sign]   double-click Mac .app or Android .apk in dist/
@@ -34,6 +35,7 @@ else if (cmd === 'new') {
   console.log('created games/' + name);
 } else if (cmd === 'test') done(await (await import('./test.mjs')).test(name));
 else if (cmd === 'export') done(await (await import('./export.mjs')).exportGame(name, rest[0], rest.slice(1)));
+else if (cmd === 'film') done(await (await import('./film.mjs')).film(name, rest[0], rest.slice(1)));
 else if (cmd === 'build') print(await (await import('./build.mjs')).build(name));
 else if (cmd === 'shot') done(await (await import('./shot.mjs')).shot(name, { query: rest[0] }));
 else if (cmd === 'check') {
