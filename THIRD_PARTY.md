@@ -1,5 +1,7 @@
 # Third-party material
 
+The [MIT License](LICENSE) covers Kiln's own code and art. It does not replace the licences of the material below.
+
 ## Libraries (installed by npm, bundled into built games)
 | Library | Licence |
 |---|---|

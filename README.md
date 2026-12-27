@@ -128,4 +128,4 @@ three.js on WebGPU with PBR textures (colour, normal, roughness, ambient occlusi
 `check` shows that a game's rules run, are deterministic and render without errors. It does not show that the game is fun, that its buttons work, or how it sounds. Play it.
 
 ## Credits and licences
-Third-party libraries, textures, models and photos are listed in [THIRD_PARTY.md](THIRD_PARTY.md). No licence has been chosen for Kiln's own code and art yet, so default copyright applies to them.
+Kiln's own code and art are under the [MIT License](LICENSE). Third-party libraries, textures, models and photos keep their own licences, listed in [THIRD_PARTY.md](THIRD_PARTY.md). Some require credit (CC BY, CC BY-SA).
