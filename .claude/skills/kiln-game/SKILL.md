@@ -71,7 +71,7 @@ You own the whole game: design, code, art, sound. One agent, one context. Do not
 | physics.js | `await createPhysics({hz})`; see games/template/sim.js for preallocating worlds so createSim stays synchronous |
 | assets.js | `parseModel(glb, {srgb})` once, then `buildModel(parts, {paint})` per variant; `loadModel` does both |
 
-Read games/ashfall for animated characters and a third-person game with its own controls (`troopers.js`, `controls.js`); `node tools/anim-test.mjs` checks the animation modules. Read games/template for the minimum and games/tidewater for a large example (terrain, water, traffic, particles, growth).
+Read games/reedwind for animated characters and a third-person game with its own controls; `node tools/anim-test.mjs` checks the animation modules. Read games/template for the minimum and games/tidewater for a large example (terrain, water, traffic, particles, growth).
 
 ## The bar: photo-realistic
 Unless the user asks for another style, every game must look like a photograph at a glance, as `games/temple` and `games/chapel` do. A scene that reads as blocks or toys is a failure even when `check` is green. This applies to everything on screen (buildings, vehicles, trees, roads, props, sky), not only to landmarks.
@@ -165,10 +165,10 @@ Prebuilt first, then build what is missing. Worked example: `games/reedwind/asse
 ## Spend effort where the player looks
 Before any art, rank the assets by screen time and size: what the camera follows (the car in a racer; the soldier and the enemies in a shooter) comes first, then what is fought or driven at, then ground, then scenery. Write the ranking in REFERENCE.md and give the top rows most of the reference photos, triangles, texture resolution and compare passes.
 - Each top-ranked asset gets its own close-up inspection shot (hero shots) and is judged there, not only at game distance.
-- Characters, creatures and vehicles come under the Art rule: a CC0 model first, else a Blender script (`tools/blender/kit.py` bakes library textures, edge wear and grime into one atlas; `games/ashfall/assets/src`). Code-built primitives read as toys.
+- Characters, creatures and vehicles come under the Art rule: a CC0 model first, else a Blender script (`tools/blender/kit.py` bakes library textures, edge wear and grime into one atlas). Code-built primitives read as toys.
 - Texture everything unless the object calls for none. `shot <name> budget=1` lists where the triangles go and which meshes are still bare.
 
-## Effects and motion (learned on games/ashfall)
+## Effects and motion (learned on a squad shooter)
 - Test blasts, smoke and dust next to the player camera, not only far off: hard-edged sprites read as bubbles and need soft edges, a near-camera fade and irregular shapes. Low-detail icosahedron debris reads as hexagons.
 - Anything that flies and lands (debris, props, pods) must come to rest on the ground and, if the player can walk into it, collide in the sim.
 - The camera needs real clearance logic for thin things such as wires; never fall back to a short fixed distance. Banners and curtains block the view too: list them as occluders (`sightline`).
@@ -195,7 +195,7 @@ Headless screenshot fps is not evidence: ashfall showed 60 fps headless while ru
 - Diagnose with `shot <name> only=a,b` and `off=ao`, `off=wet`; a shot in game.json may carry `"sim": {...}` options.
 - After a shared engine edit, run `check` on every game and compare old and new PNGs at a readable size before saying nothing regressed. `git archive HEAD` shot beside the current code separates regressions from timing.
 
-## Third person, waves and a fight (learned on games/ashfall and games/reedwind)
+## Third person, waves and a fight (learned on games/reedwind and a squad shooter)
 Handing over control
 - When the player takes over, face them at the nearest enemy, clear every cooldown, and stop squad bots spending the player's abilities. Respawn the player sooner than the bots.
 - A game that uses the director's chase shot calls `director.play(i)`, which holds that shot for good. With `auto = false` the shots do not move the camera at all, unless the game drives it itself (Ashfall).

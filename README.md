@@ -9,7 +9,7 @@ Plain JavaScript modules on [three.js](https://threejs.org), [Rapier](https://ra
 | ![Highcrest, a neon night street race](docs/media/highcrest.jpg) | ![Reedwind, a samurai sword game](docs/media/reedwind.jpg) |
 | **Highcrest**: neon night street race | **Reedwind**: third-person samurai sword game |
 | ![Ashfall, a squad shooter against a swarm](docs/media/ashfall.jpg) | ![Ridgefire, tank artillery](docs/media/ridgefire.jpg) |
-| **Ashfall**: third-person squad shooter | **Ridgefire**: tank artillery |
+| **Ashfall**: third-person squad shooter (source not included) | **Ridgefire**: tank artillery |
 | ![Tidewater, a town that builds itself](docs/media/tidewater.jpg) | ![A temple scene built from reference photos](docs/media/temple.jpg) |
 | **Tidewater**: a town that builds itself | **Temple**: still scene built from reference photos |
 
@@ -50,6 +50,8 @@ node tools/kiln.mjs build template     # dist/template.html
 Open `dist/template.html` in a current browser.
 
 ## Play the included games
+Ashfall is shown above, but its source is not part of this repository.
+
 Built files are not stored in the repository. Build the one you want, then open it:
 ```sh
 node tools/kiln.mjs build highcrest    # dist/highcrest.html
@@ -59,7 +61,6 @@ node tools/kiln.mjs build highcrest    # dist/highcrest.html
 |---|---|
 | `highcrest` | neon night street race |
 | `reedwind` | third-person samurai sword game |
-| `ashfall` | third-person squad shooter against a creature swarm |
 | `ridgefire` | tank artillery |
 | `tidewater` | a town that builds itself |
 | `rescue` | Stormlight Bay: a boat rescuing swimmers in a storm |

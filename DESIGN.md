@@ -2,6 +2,8 @@
 
 Replaces an earlier Rust engine proposal (HIVE v1.0), which is not part of this repository.
 
+Ashfall, a squad shooter mentioned below, is not included in this repository either.
+
 ## 1. What went wrong last time
 Evidence from `../hive`:
 - About 26.9k lines of Rust (engine about 17.4k: own ECS, netcode, patch merging, query language), an 8 GB build directory, 12 engine review rounds, 349 engine tests.
