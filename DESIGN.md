@@ -1,6 +1,6 @@
 # Kiln: review, revised design, plan
 
-Replaces `../hive-engine-proposal.html` (HIVE v1.0). HIVE and its code are left untouched in `../hive`.
+Replaces an earlier Rust engine proposal (HIVE v1.0), which is not part of this repository.
 
 ## 1. What went wrong last time
 Evidence from `../hive`:

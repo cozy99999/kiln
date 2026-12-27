@@ -19,7 +19,7 @@
 One extra render after pass 3 corrected overshoot from the pass 3 edits (hydrant lettering turned dark brown, moss neon, bark too bright). Colour values only.
 
 ## Errors and failed builds
-- The bob-metal path given in the task does not exist (exit 127). Used /Users/max21226/AI/ClaudePro/bob-eval/bob/target/bob-metal.
+- The bob-metal path given in the task does not exist (exit 127). Used $BOB_BIN.
 - `node tools/kiln.mjs bob|shot lab_bob` fails: "game name must be lowercase letters, digits, dashes: lab_bob". Called bob-metal directly and rendered with patched copies of the tools in the session scratchpad (tools/ not edited).
 - A mkdir for the scratch tool folder failed because the wrong variable was used; reran with the right one.
 - First turret build: "mat: argument 'part' must be a mesh". Applied `| mat(...)` part by part.
